@@ -1,0 +1,86 @@
+"""export_onnx_v2.py — แปลงโมเดลจาก stats_output_v2 เป็น model.onnx สำหรับเว็บ (พร้อมผลลัพธ์ heatmap "cam")
+
+เขียนไฟล์ใหม่ลงโฟลเดอร์ web_v2 (ไม่ทับของเดิม) แล้วเทียบผลกับ PyTorch ให้ดูว่าตรงกัน
+วิธีรัน (จากโฟลเดอร์โปรเจกต์):
+    python training\\export_onnx_v2.py
+ต้องมี: pip install onnx onnxscript onnxruntime
+ได้ web_v2\\model.onnx, web_v2\\model_config.json (และคัดลอก risk_config.json ถ้ามี)
+"""
+import argparse
+import json
+import shutil
+from pathlib import Path
+
+import numpy as np
+import onnx
+import onnxruntime as ort
+import torch
+
+from dr_common import build_model
+from add_cam_output import add_cam, verify as verify_cam
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", default="stats_output_v2")
+    ap.add_argument("--dst", default="web_v2")
+    a = ap.parse_args()
+    src, dst = Path(a.src), Path(a.dst)
+    dst.mkdir(parents=True, exist_ok=True)
+    cfg = json.loads((src / "model_config.json").read_text(encoding="utf-8"))
+    size = cfg["img_size"]
+
+    model = build_model(cfg.get("num_classes", 5), pretrained=False)
+    model.load_state_dict(torch.load(src / "model_weights.pt", map_location="cpu", weights_only=True))
+    model.eval()
+    dummy = torch.randn(1, 3, size, size)
+    tmp = dst / "model_tmp.onnx"
+    out = dst / "model.onnx"
+
+    try:  # ตัวแปลงแบบเดิมก่อน ถ้าใช้ไม่ได้ค่อยใช้แบบ dynamo
+        torch.onnx.export(model, (dummy,), str(tmp), input_names=["input"], output_names=["logits"],
+                          opset_version=17, dynamo=False)
+        print("แปลงด้วย dynamo=False สำเร็จ")
+    except Exception as e:
+        print(f"dynamo=False ใช้ไม่ได้ ({type(e).__name__}) ลองแบบ dynamo=True")
+        torch.onnx.export(model, (dummy,), str(tmp), input_names=["input"], output_names=["logits"],
+                          opset_version=17, dynamo=True)
+
+    # รวมทุกอย่างเป็นไฟล์เดียว (เว็บโหลดไฟล์ external data แยกไม่ได้)
+    m = onnx.load(str(tmp), load_external_data=True)
+    onnx.save_model(m, str(out), save_as_external_data=False)
+    for f in dst.iterdir():
+        if f != out and f.name.startswith("model_tmp"):
+            f.unlink()
+    onnx.checker.check_model(str(out))
+
+    # เพิ่มผลลัพธ์ cam สำหรับ heatmap บนเว็บ (ผลทายไม่เปลี่ยน)
+    m = add_cam(onnx.load(str(out)))
+    onnx.checker.check_model(m)
+    onnx.save_model(m, str(out), save_as_external_data=False)
+    verify_cam(str(out))
+
+    # เทียบผล PyTorch กับ ONNX
+    x = np.random.RandomState(0).randn(4, 3, size, size).astype(np.float32)
+    sess = ort.InferenceSession(str(out), providers=["CPUExecutionProvider"])
+    diffs = []
+    for i in range(4):
+        with torch.no_grad():
+            t = model(torch.from_numpy(x[i:i + 1])).numpy()
+        o = sess.run(None, {sess.get_inputs()[0].name: x[i:i + 1]})[0]
+        diffs.append(float(np.abs(t - o).max()))
+    print(f"ค่าต่างสูงสุดระหว่าง PyTorch กับ ONNX: {max(diffs):.2e} (ควรต่ำกว่า 1e-3)")
+
+    params = sum(p.numel() for p in model.parameters())
+    web_cfg = {"img_size": size, "arch": "EfficientNet-B0", "params": int(params),
+               "trained_on": "APTOS 2019 (train/val/test 70/15/15)"}
+    (dst / "model_config.json").write_text(json.dumps(web_cfg, ensure_ascii=False), encoding="utf-8")
+    if (src / "risk_config.json").exists():
+        shutil.copy2(src / "risk_config.json", dst / "risk_config.json")
+        print("คัดลอก risk_config.json แล้ว")
+    print(f"ขนาด model.onnx: {out.stat().st_size / 1e6:.1f} MB")
+    print(f"ได้ไฟล์ในโฟลเดอร์ {dst.resolve()}")
+
+
+if __name__ == "__main__":
+    main()
