@@ -6,7 +6,7 @@
  *
  * เมื่อเปลี่ยน model.onnx ต้องเพิ่มเลข MODEL_VERSION ไม่อย่างนั้นเครื่องที่เคยเปิดจะยังใช้โมเดลเก่า
  */
-const MODEL_VERSION = 'v1';
+const MODEL_VERSION = 'v2';
 const SHELL_CACHE = 'drscan-shell';
 const HEAVY_CACHE = 'drscan-heavy-' + MODEL_VERSION;
 

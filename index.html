@@ -375,6 +375,23 @@
   .logits{ font-family:'Space Grotesk', sans-serif; font-size:0.74rem; color:var(--text); word-break:break-word; }
   .behind-foot{ padding:0 14px 12px; font-size:0.74rem; color:var(--muted); }
 
+  /* ---------- heatmap ---------- */
+  .cam-wrap{ display:grid; grid-template-columns:minmax(0, 320px) 1fr; gap:16px; align-items:start; }
+  @media (max-width: 620px){ .cam-wrap{ grid-template-columns:1fr; } }
+  #camCanvas{ width:100%; max-width:320px; aspect-ratio:1 / 1; border-radius:8px; border:1px solid var(--hairline); background:#000; }
+  .cam-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .cam-chip{
+    border:1px solid var(--hairline); background:transparent; color:var(--muted); border-radius:999px;
+    padding:3px 10px; font-family:inherit; font-size:0.75rem; cursor:pointer;
+  }
+  .cam-chip.on{ color:var(--bg-deep); background:var(--text); border-color:var(--text); font-weight:600; }
+  .cam-ctl{ display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted); margin-bottom:8px; }
+  .cam-ctl input[type=range]{ flex:1; accent-color:var(--teal); }
+  .cam-ctl input[type=checkbox]{ accent-color:var(--teal); }
+  .cam-legend{ display:flex; align-items:center; gap:8px; font-size:0.72rem; color:var(--muted); margin:4px 0 10px; }
+  .cam-legend i{ flex:1; height:8px; border-radius:4px; background:linear-gradient(90deg, rgba(40,90,255,0.6), #28dcdc, #ffe63c, #f02828); }
+  .cam-note{ font-size:0.75rem; color:var(--muted); line-height:1.55; margin:0; }
+
   /* มือถือ: ค่าที่วัดได้ของแต่ละด่านลงไปอยู่ใต้ชื่อด่าน จะได้ไม่บีบชื่อ */
   @media (max-width: 520px){
     .qc-row{ grid-template-columns:20px 1fr; }
@@ -459,6 +476,20 @@
 
         <div class="section-title" id="barTitle">ความน่าจะเป็นของแต่ละระยะ</div>
         <div id="barList"></div>
+
+        <div id="camBox" class="hidden">
+          <div class="section-title">AI ดูตรงไหน (heatmap)</div>
+          <div class="cam-wrap">
+            <canvas id="camCanvas" width="320" height="320" aria-label="ภาพที่โมเดลเห็นพร้อม heatmap"></canvas>
+            <div class="cam-side">
+              <div class="cam-chips" id="camChips"></div>
+              <label class="cam-ctl"><input type="checkbox" id="camToggle" checked> แสดง heatmap</label>
+              <label class="cam-ctl">ความเข้ม <input type="range" id="camOpacity" min="0" max="100" value="65"></label>
+              <div class="cam-legend"><span>น้อย</span><i></i><span>มาก</span></div>
+              <p class="cam-note">สีบอกบริเวณที่หนุนให้โมเดลเลือกระยะที่เลือกไว้มากกว่าระยะอื่น (Class Activation Map) ถ้าแทบไม่มีสี แปลว่าไม่มีบริเวณไหนหนุนระยะนั้น ใช้ดูว่าโมเดลสนใจส่วนไหนของภาพ ไม่ได้แปลว่าตรงนั้นเป็นรอยโรคเสมอ และความละเอียดจริงมีเพียง 10×10 ช่อง</p>
+            </div>
+          </div>
+        </div>
 
         <div class="section-title">ตรวจคุณภาพภาพ</div>
         <div id="qcList"></div>
@@ -790,6 +821,7 @@ function renderResult(h){
     ? `วิเคราะห์เสร็จใน <b>${fmtSec(h.timings.wall)} วินาที</b> · ประมวลผลในเครื่องนี้ ภาพไม่ถูกส่งออกไป`
     : '';
   renderBehind(h);
+  renderCam(h);
   if (window.matchMedia('(max-width: 899px)').matches) resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -848,6 +880,106 @@ function renderBehind(h){
   if (slot && h.input) slot.replaceWith(toCanvas(h.input, h.size));
 }
 
+
+// ---------- heatmap (Class Activation Map) ----------
+let camEntry = null, camClass = 0;
+const CAM_STOPS = [ // [ตำแหน่ง, r, g, b]
+  [0.0, 40, 90, 255], [0.35, 40, 220, 220], [0.65, 255, 230, 60], [1.0, 240, 40, 40],
+];
+function camColor(t){
+  for (let i = 1; i < CAM_STOPS.length; i++) {
+    const [p1, r1, g1, b1] = CAM_STOPS[i], [p0, r0, g0, b0] = CAM_STOPS[i - 1];
+    if (t <= p1) { const k = (t - p0) / (p1 - p0); return [r0 + (r1 - r0) * k, g0 + (g1 - g0) * k, b0 + (b1 - b0) * k]; }
+  }
+  return CAM_STOPS[CAM_STOPS.length - 1].slice(1);
+}
+
+function renderCam(h){
+  const box = $('camBox');
+  if (!h.cam || !h.a.isFundus || !h.a.assessable) { box.classList.add('hidden'); camEntry = null; return; }
+  box.classList.remove('hidden');
+  camEntry = h;
+  camClass = h.topIdx;
+  $('camChips').innerHTML = CLASSES.map((c, i) =>
+    `<button class="cam-chip ${i === camClass ? 'on' : ''}" data-c="${i}">${c.short} · ${(h.probs[i] * 100).toFixed(0)}%</button>`).join('');
+  drawCam();
+}
+
+function drawCam(){
+  const h = camEntry;
+  if (!h) return;
+  const canvas = $('camCanvas'), S = h.size;
+  canvas.width = S; canvas.height = S;
+  const ctx = canvas.getContext('2d');
+  const show = $('camToggle').checked;
+  const alpha = $('camOpacity').value / 100;
+
+  // ภาพพื้น: เป็นสีปกติเมื่อปิด heatmap, เป็นขาวดำเมื่อเปิด สีของ heatmap จะได้เด่น
+  const base = ctx.createImageData(S, S);
+  for (let i = 0, j = 0; i < S * S; i++, j += 3) {
+    const r = h.input[j], g = h.input[j + 1], b = h.input[j + 2];
+    if (show) {
+      const y = 0.299 * r + 0.587 * g + 0.114 * b;
+      base.data[i * 4] = base.data[i * 4 + 1] = base.data[i * 4 + 2] = y * 0.8;
+    } else {
+      base.data[i * 4] = r; base.data[i * 4 + 1] = g; base.data[i * 4 + 2] = b;
+    }
+    base.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(base, 0, 0);
+  if (!show) return;
+
+  // หลักฐานของระยะที่เลือก "เทียบกับระยะอื่น" ในแต่ละช่อง: cam ของระยะนั้น ลบค่าเฉลี่ย cam ทุกระยะ
+  // ค่าบวก = บริเวณที่หนุนให้เลือกระยะนี้มากกว่าระยะอื่น ใช้สเกลเดียวกันทุกระยะ
+  // ระยะที่โมเดลไม่เลือกเลยจึงแทบไม่มีสี (ไม่ขยายสัญญาณอ่อนๆ ให้ดูเหมือนมีอะไร)
+  const { data: raw, h: ch, w: cw, classes: K } = h.cam;
+  const N = ch * cw, data = new Float32Array(K * N);
+  let dmax = 1e-6;
+  for (let i = 0; i < N; i++) {
+    let m = 0;
+    for (let k = 0; k < K; k++) m += raw[k * N + i];
+    m /= K;
+    for (let k = 0; k < K; k++) {
+      const d = raw[k * N + i] - m;
+      data[k * N + i] = d;
+      if (d > dmax) dmax = d;
+    }
+  }
+  const off = camClass * N;
+  const G = 160, up = new Float32Array(G * G);
+  for (let y = 0; y < G; y++) {
+    const sy = Math.min(Math.max((y + 0.5) * ch / G - 0.5, 0), ch - 1), y0 = Math.floor(sy), y1 = Math.min(y0 + 1, ch - 1), fy = sy - y0;
+    for (let x = 0; x < G; x++) {
+      const sx = Math.min(Math.max((x + 0.5) * cw / G - 0.5, 0), cw - 1), x0 = Math.floor(sx), x1 = Math.min(x0 + 1, cw - 1), fx = sx - x0;
+      const v = (data[off + y0 * cw + x0] * (1 - fx) + data[off + y0 * cw + x1] * fx) * (1 - fy)
+              + (data[off + y1 * cw + x0] * (1 - fx) + data[off + y1 * cw + x1] * fx) * fy;
+      up[y * G + x] = v;
+    }
+  }
+  const layer = document.createElement('canvas');
+  layer.width = G; layer.height = G;
+  const lctx = layer.getContext('2d'), img = lctx.createImageData(G, G);
+  for (let i = 0; i < G * G; i++) {
+    const t = Math.min(1, Math.max(0, up[i] / dmax));
+    const [r, g, b] = camColor(t);
+    img.data[i * 4] = r; img.data[i * 4 + 1] = g; img.data[i * 4 + 2] = b;
+    img.data[i * 4 + 3] = 255 * alpha * Math.min(1, Math.max(0, (t - 0.05) / 0.35));
+  }
+  lctx.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(layer, 0, 0, S, S);
+}
+
+$('camChips').addEventListener('click', e => {
+  const b = e.target.closest('.cam-chip');
+  if (!b || !camEntry) return;
+  camClass = Number(b.dataset.c);
+  document.querySelectorAll('.cam-chip').forEach(x => x.classList.toggle('on', x === b));
+  drawCam();
+});
+$('camToggle').addEventListener('change', drawCam);
+$('camOpacity').addEventListener('input', drawCam);
 
 // ---------- เครื่องวิเคราะห์: ทำงานใน Web Worker ถ้าได้ ถ้าไม่ได้ทำบนหน้าเว็บ ----------
 const Engine = (() => {
