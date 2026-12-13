@@ -9,7 +9,7 @@
    ```
    pip install scikit-learn matplotlib onnx onnxscript onnxruntime
    ```
-   PyTorch ต้องเป็นรุ่นที่ใช้ GPU ได้ (`python -c "import torch; print(torch.cuda.is_available())"` ต้องได้ `True`)
+   ถ้าเครื่องมีการ์ดจอ NVIDIA ให้ใช้ PyTorch รุ่นที่ใช้ GPU ได้ ตรวจด้วย `python -c "import torch; print(torch.cuda.is_available())"` ถ้าได้ `True` แปลว่าใช้ GPU ได้ ถ้าได้ `False` สคริปต์ยังรันบน CPU ได้ แต่จะช้ากว่ามาก
 
 ## ขั้นตอน
 
