@@ -3,6 +3,7 @@
  * - หน้าเว็บและสคริปต์ (index.html, core.js, model_config.json): ดึงจากเน็ตก่อน ถ้าไม่มีเน็ตใช้ของที่เก็บไว้
  *   จะได้เห็นเวอร์ชันใหม่ทันทีหลังอัปโหลดขึ้น GitHub
  * - โมเดลและ onnxruntime (ไฟล์ใหญ่): ใช้ของที่เก็บไว้ก่อน โหลดจากเน็ตแค่ครั้งแรก
+ * - ภาพตัวอย่างใน samples/ (ถ้ามี): เก็บไว้ตอนติดตั้ง จะได้สาธิตแบบออฟไลน์ได้
  *
  * เมื่อเปลี่ยน model.onnx ต้องเพิ่มเลข MODEL_VERSION ไม่อย่างนั้นเครื่องที่เคยเปิดจะยังใช้โมเดลเก่า
  */
@@ -19,6 +20,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const shell = await caches.open(SHELL_CACHE);
     await shell.addAll(SHELL);
+    await cacheSamples(shell);
     const heavy = await caches.open(HEAVY_CACHE);
     // โหลดไฟล์ใหญ่ทีละไฟล์ ไฟล์ไหนมีแล้วไม่โหลดซ้ำ
     for (const url of HEAVY) {
@@ -27,6 +29,21 @@ self.addEventListener('install', event => {
     await self.skipWaiting();
   })());
 });
+
+async function cacheSamples(cache) {
+  try {
+    const res = await fetch('./samples/samples.json', { cache: 'no-cache' });
+    if (!res.ok) return;
+    const j = await res.clone().json();
+    await cache.put('./samples/samples.json', res);
+    const list = Array.isArray(j) ? j : (j && j.samples) || [];
+    for (const s of list) {
+      if (s && typeof s.file === 'string' && /^[\w.-]+$/.test(s.file)) {
+        try { await cache.add('./samples/' + s.file); } catch (e) { /* ภาพไหนโหลดไม่ได้ก็ข้ามไป */ }
+      }
+    }
+  } catch (e) { /* ไม่มีภาพตัวอย่างก็ไม่เป็นไร */ }
+}
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
