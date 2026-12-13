@@ -1,5 +1,7 @@
 # DR Scan
 
+[![test](https://github.com/esgg616-web/dr-scan/actions/workflows/test.yml/badge.svg)](https://github.com/esgg616-web/dr-scan/actions/workflows/test.yml)
+
 ต้นแบบระบบคัดกรองภาวะเบาหวานขึ้นตา (Diabetic Retinopathy) จากภาพถ่ายจอประสาทตา (fundus image) จัดทำเพื่อการศึกษา
 
 เว็บ: https://esgg616-web.github.io/dr-scan/
