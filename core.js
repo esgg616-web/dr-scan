@@ -9,6 +9,11 @@
     MIN_CONTRAST: 10.0,
     MIN_BRIGHTNESS: 45.0,
     MIN_CONFIDENCE: 0.50,
+    // ด่านตรวจว่าเป็นภาพจอประสาทตาหรือไม่ (rule-based) ต้องตรงกับ calibrate_fundus.py
+    FUNDUS_CORNER_DARK: 0.20,   // สัดส่วนพิกเซลมืดที่มุมภาพ (ภาพ fundus มีพื้นดำรอบวงกลม)
+    FUNDUS_R_OVER_G: 0.95,      // สีแดง/สีเขียว ในพื้นที่ภาพ
+    FUNDUS_R_OVER_B: 0.95,      // สีแดง/สีน้ำเงิน ในพื้นที่ภาพ
+    FUNDUS_MAX_WHITE: 0.25,     // สัดส่วนพิกเซลสีขาวสูงสุด (ภาพหน้าจอ/เอกสารมีสีขาวเยอะ ภาพ fundus แทบไม่มี)
   };
   const MEAN = [0.485, 0.456, 0.406];
   const STD = [0.229, 0.224, 0.225];
@@ -181,16 +186,76 @@
     return e.map((v) => v / s);
   }
 
-  function assess(q, probs) {
-    const reasons = [];
-    if (q.sharpness < CFG.MIN_SHARPNESS) reasons.push('ภาพเบลอหรือไม่คมชัด');
-    if (q.contrast < CFG.MIN_CONTRAST) reasons.push('ภาพหม่น คอนทราสต์ต่ำ');
-    if (q.brightness < CFG.MIN_BRIGHTNESS) reasons.push('ภาพมืดเกินไป');
-    if (Math.max(...probs) < CFG.MIN_CONFIDENCE) reasons.push('โมเดลไม่แน่ใจ (ความเชื่อมั่นต่ำ)');
-    return { quality: q, assessable: reasons.length === 0, reasons };
+  // ===== ตรวจว่าเป็นภาพจอประสาทตา (fundus) หรือไม่ =====
+  // ย่อเป็น 128x128 (bilinear แบบ PIL) แล้วดู 2 อย่าง:
+  // 1) มุมทั้ง 4 ต้องมืด (พื้นดำรอบวงกลม)  2) ในพื้นที่ภาพ สีแดงต้องไม่น้อยกว่าเขียวและน้ำเงิน
+  // 3) พิกเซลสีขาว (ทุกช่องสี > 200) ต้องมีไม่มาก
+  function checkFundus(rgba, w, h) {
+    const S = 128, C = 12; // C = ขนาดช่องมุม (พิกเซล)
+    const rgb = resizeRGB(rgba, w, h, S, S, 'bilinear');
+    const gray = (i) => 0.299 * rgb[i * 3] + 0.587 * rgb[i * 3 + 1] + 0.114 * rgb[i * 3 + 2];
+    let dark = 0, total = 0;
+    const corners = [[0, 0], [0, S - C], [S - C, 0], [S - C, S - C]];
+    for (const [y0, x0] of corners) {
+      for (let y = y0; y < y0 + C; y++) {
+        for (let x = x0; x < x0 + C; x++) { if (gray(y * S + x) < 40) dark++; total++; }
+      }
+    }
+    let r = 0, g = 0, b = 0, n = 0, white = 0;
+    for (let i = 0; i < S * S; i++) {
+      if (gray(i) > 20) {
+        const R = rgb[i * 3], G = rgb[i * 3 + 1], B = rgb[i * 3 + 2];
+        r += R; g += G; b += B; n++;
+        if (R > 200 && G > 200 && B > 200) white++;
+      }
+    }
+    const cornerDark = dark / total;
+    const rg = n ? r / Math.max(g, 1) : 0;
+    const rb = n ? r / Math.max(b, 1) : 0;
+    const r2 = (v) => Math.round(v * 100) / 100;
+    const whiteFrac = n ? white / n : 0;
+    return { cornerDark: r2(cornerDark), rOverG: r2(rg), rOverB: r2(rb), whiteFrac: r2(whiteFrac) };
   }
 
-  const api = { CFG, resizeRGB, preprocess, measureQuality, softmax, assess };
+  /** รวมผลตรวจทุกด่าน คืนรายการ checks ให้ UI แสดงได้ทีละข้อ */
+  function assess(q, probs, f) {
+    const checks = [];
+    if (f) {
+      const isFundus = f.cornerDark >= CFG.FUNDUS_CORNER_DARK &&
+                       f.rOverG >= CFG.FUNDUS_R_OVER_G && f.rOverB >= CFG.FUNDUS_R_OVER_B &&
+                       f.whiteFrac <= CFG.FUNDUS_MAX_WHITE;
+      checks.push({ key: 'fundus', label: 'เป็นภาพจอประสาทตา', ok: isFundus,
+        value: isFundus ? 'ใช่' : 'ไม่น่าใช่', need: 'วงกลมบนพื้นดำ โทนแดง',
+        reason: 'ไม่น่าจะเป็นภาพถ่ายจอประสาทตา',
+        tip: 'ใช้ภาพจากกล้องถ่ายจอประสาทตา (fundus camera) ซึ่งเป็นภาพวงกลมสีส้มแดงบนพื้นดำ ภาพถ่ายดวงตาจากกล้องมือถือทั่วไปใช้ไม่ได้' });
+    }
+    checks.push({ key: 'sharpness', label: 'ความคมชัด', ok: q.sharpness >= CFG.MIN_SHARPNESS,
+      value: q.sharpness.toFixed(1), need: '≥ ' + CFG.MIN_SHARPNESS,
+      reason: 'ภาพเบลอหรือไม่คมชัด',
+      tip: 'ถ่ายใหม่โดยปรับโฟกัสให้เห็นเส้นเลือดชัด ใช้ไฟล์ต้นฉบับจากกล้อง ไม่ใช่ภาพที่ถ่ายจากหน้าจอหรือส่งผ่านแชตจนถูกบีบอัด' });
+    checks.push({ key: 'contrast', label: 'คอนทราสต์', ok: q.contrast >= CFG.MIN_CONTRAST,
+      value: q.contrast.toFixed(1), need: '≥ ' + CFG.MIN_CONTRAST,
+      reason: 'ภาพหม่น คอนทราสต์ต่ำ',
+      tip: 'ตรวจว่าเลนส์สะอาด ลดแสงสะท้อน หรือมีต้อกระจกบังอยู่หรือไม่ (กรณีนี้ควรให้แพทย์ตรวจโดยตรง)' });
+    checks.push({ key: 'brightness', label: 'ความสว่าง', ok: q.brightness >= CFG.MIN_BRIGHTNESS,
+      value: q.brightness.toFixed(1), need: '≥ ' + CFG.MIN_BRIGHTNESS,
+      reason: 'ภาพมืดเกินไป',
+      tip: 'เพิ่มแสงแฟลชของกล้อง รูม่านตาเล็กทำให้ภาพมืด อาจต้องหยอดยาขยายม่านตาก่อนถ่าย' });
+    const pmax = Math.max(...probs);
+    checks.push({ key: 'confidence', label: 'ความมั่นใจของโมเดล', ok: pmax >= CFG.MIN_CONFIDENCE,
+      value: (pmax * 100).toFixed(0) + '%', need: '≥ ' + (CFG.MIN_CONFIDENCE * 100) + '%',
+      reason: 'โมเดลไม่แน่ใจ (ความเชื่อมั่นต่ำ)',
+      tip: 'ภาพอาจต่างจากภาพที่ใช้เทรน หรืออยู่ก้ำกึ่งระหว่างสองระยะ ควรให้จักษุแพทย์ตรวจ' });
+    const failed = checks.filter((c) => !c.ok);
+    return {
+      quality: q, fundus: f, checks,
+      isFundus: !f || checks[0].ok,
+      assessable: failed.length === 0,
+      reasons: failed.map((c) => c.reason),
+    };
+  }
+
+  const api = { CFG, resizeRGB, preprocess, measureQuality, checkFundus, softmax, assess };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DRCore = api;
 })(typeof self !== 'undefined' ? self : this);
