@@ -21,6 +21,8 @@
 | 4. วัดผลครั้งสุดท้าย | `python training\eval_test.py` | ผลบนชุด test (รันครั้งเดียว) |
 | 5. แปลงเป็นไฟล์เว็บ | `python training\export_onnx_v2.py` | `web_v2\model.onnx` (มี heatmap), `model_config.json`, `risk_config.json` |
 
+ขั้นเสริม (แนะนำก่อนแข่ง): ตรวจว่าเว็บให้ผลตรงกับ Python บนเว็บเปิดแท็บ "หลายภาพ" ลากโฟลเดอร์ `data3\val` มาวาง วิเคราะห์ แล้วกด "ดาวน์โหลด CSV" จากนั้นรัน `python training\compare_web.py stats_output_v2\val_probs.csv <ไฟล์ CSV ที่ดาวน์โหลด>` สคริปต์จะบอกว่ากี่ภาพที่ได้ระยะตรงกันและความน่าจะเป็นต่างกันเท่าไร (เว็บต้องใช้โมเดลเดียวกับไฟล์ของ Python)
+
 ข้อสำคัญ:
 
 - ขั้นที่ 2 ปรับค่าได้ เช่น `python training\train_v2.py --img-size 384` ลองกี่ครั้งก็ได้ โดยดูผลจากชุด val
@@ -33,6 +35,7 @@
 
 ## สคริปต์อื่น
 
+- `compare_web.py`: เทียบผลจากแท็บ "หลายภาพ" บนเว็บกับผลจาก Python ของภาพชุดเดียวกัน
 - `calibrate_fundus.py`: ตรวจเกณฑ์ของด่าน "เป็นภาพจอประสาทตาหรือไม่" กับภาพจริง เช่น `python training\calibrate_fundus.py data3\val meow notfundus`
 - `add_cam_output.py`: เพิ่มผลลัพธ์ heatmap ให้ไฟล์ ONNX ที่มีอยู่แล้ว (`export_onnx_v2.py` เรียกใช้ให้อัตโนมัติ)
 - `dr_common.py`: ส่วนที่สคริปต์อื่นใช้ร่วมกัน (โมเดล การเตรียมภาพที่ตรงกับเว็บ การอ่านข้อมูล)
