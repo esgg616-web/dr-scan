@@ -229,6 +229,14 @@
   .model-status{margin-top:10px; font-size:0.8rem; color:var(--muted); text-align:center;}
   .hidden{display:none;}
 
+  /* ---------- ผลแบบนี้เคยถูกแค่ไหน ---------- */
+  .trust-bar{ display:flex; height:12px; border-radius:6px; overflow:hidden; background:var(--panel-alt); margin:6px 0 8px; }
+  .trust-bar span{ display:block; height:100%; }
+  .trust-bar span + span{ box-shadow:inset 1px 0 0 rgba(0,0,0,.35); }
+  .trust-text{ font-size:0.82rem; color:var(--muted); line-height:1.6; margin:0 0 18px; }
+  .trust-text b{ color:var(--text); }
+  .trust-text .warn{ color:#f0b57c; }
+
   /* ---------- ภาพตัวอย่าง ---------- */
   .samples{ margin:14px 0 2px; }
   .samples-head{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:13px; color:var(--muted); margin-bottom:8px; }
@@ -608,6 +616,12 @@
 
         <div class="section-title" id="barTitle">ความน่าจะเป็นของแต่ละระยะ</div>
         <div id="barList"></div>
+
+        <div id="trustBox" class="hidden">
+          <div class="section-title">ผลแบบนี้เคยถูกแค่ไหน</div>
+          <div class="trust-bar" id="trustBar"></div>
+          <p class="trust-text" id="trustText"></p>
+        </div>
 
         <div id="camBox" class="hidden">
           <div class="section-title">AI ดูตรงไหน (heatmap)</div>
@@ -1151,9 +1165,29 @@ function renderResult(h){
   $('timingLine').innerHTML = h.timings
     ? `วิเคราะห์เสร็จใน <b>${fmtSec(h.timings.wall)} วินาที</b> · ประมวลผลในเครื่องนี้ ภาพไม่ถูกส่งออกไป`
     : '';
+  renderTrust(h);
   renderBehind(h);
   renderCam(h);
   if (window.matchMedia('(max-width: 899px)').matches) resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---------- ผลแบบนี้เคยถูกแค่ไหน: ระยะจริงของภาพที่โมเดลตอบแบบเดียวกัน (คอลัมน์ของ confusion matrix) ----------
+function renderTrust(h){
+  const box = $('trustBox');
+  const ok = h.a.isFundus && h.a.assessable;
+  const j = h.topIdx;
+  const col = MODEL_STATS.cm.map(r => r[j]);
+  const n = col.reduce((s, v) => s + v, 0);
+  box.classList.toggle('hidden', !ok || !n);
+  if (!ok || !n) return;
+  const pct = v => { const x = v / n * 100; return x > 0 && x < 1 ? '<1%' : Math.round(x) + '%'; };
+  $('trustBar').innerHTML = col.map((v, i) => v
+    ? `<span style="width:${v / n * 100}%;background:${CLASSES[i].color}" title="จริงเป็น ${CLASSES[i].short} ${v} รูป"></span>` : '').join('');
+  const parts = col.map((v, i) => v ? `${CLASSES[i].short} ${pct(v)}` : null).filter(Boolean).join(' · ');
+  const refer = col.slice(2).reduce((s, v) => s + v, 0);
+  let t = `ใน${MODEL_STATS.evalSet} โมเดลตอบว่า <b>${CLASSES[j].short}</b> ${n} รูป ถูก ${col[j]} รูป (${pct(col[j])}) ระยะจริงของรูปกลุ่มนี้: ${parts}`;
+  if (j < 2 && refer) t += `<br><span class="${refer / n >= 0.05 ? 'warn' : ''}">${refer} รูปในกลุ่มนี้ (${pct(refer)}) จริงๆ อยู่ระยะ 2–4 ที่ควรส่งต่อ</span>`;
+  $('trustText').innerHTML = t;
 }
 
 // ---------- เบื้องหลังการทำงาน (ค่าจริงของภาพนี้) ----------
