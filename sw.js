@@ -1,0 +1,78 @@
+/* sw.js — ทำให้ DR Scan ใช้งานออฟไลน์ได้
+ *
+ * - หน้าเว็บและสคริปต์ (index.html, core.js, model_config.json): ดึงจากเน็ตก่อน ถ้าไม่มีเน็ตใช้ของที่เก็บไว้
+ *   จะได้เห็นเวอร์ชันใหม่ทันทีหลังอัปโหลดขึ้น GitHub
+ * - โมเดลและ onnxruntime (ไฟล์ใหญ่): ใช้ของที่เก็บไว้ก่อน โหลดจากเน็ตแค่ครั้งแรก
+ *
+ * เมื่อเปลี่ยน model.onnx ต้องเพิ่มเลข MODEL_VERSION ไม่อย่างนั้นเครื่องที่เคยเปิดจะยังใช้โมเดลเก่า
+ */
+const MODEL_VERSION = 'v1';
+const SHELL_CACHE = 'drscan-shell';
+const HEAVY_CACHE = 'drscan-heavy-' + MODEL_VERSION;
+
+const SHELL = ['./', './index.html', './core.js', './model_config.json', './manifest.webmanifest',
+               './icons/icon-192.png', './icons/icon-512.png'];
+const HEAVY = ['./model.onnx', './ort/ort.wasm.min.js', './ort/ort-wasm-simd-threaded.mjs',
+               './ort/ort-wasm-simd-threaded.wasm'];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const shell = await caches.open(SHELL_CACHE);
+    await shell.addAll(SHELL);
+    const heavy = await caches.open(HEAVY_CACHE);
+    // โหลดไฟล์ใหญ่ทีละไฟล์ ไฟล์ไหนมีแล้วไม่โหลดซ้ำ
+    for (const url of HEAVY) {
+      if (!(await heavy.match(url))) await heavy.add(url);
+    }
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key.startsWith('drscan-heavy-') && key !== HEAVY_CACHE) await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
+});
+
+function isHeavy(url) {
+  return url.pathname.endsWith('/model.onnx') || url.pathname.includes('/ort/');
+}
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // ฟอนต์จาก Google ให้เบราว์เซอร์จัดการเอง
+
+  if (isHeavy(url)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(HEAVY_CACHE);
+      const hit = await cache.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok) cache.put(req, res.clone());
+      return res;
+    })());
+    return;
+  }
+
+  event.respondWith((async () => {
+    const cache = await caches.open(SHELL_CACHE);
+    try {
+      const res = await fetch(req);
+      if (res.ok) cache.put(req, res.clone());
+      return res;
+    } catch (e) {
+      const hit = await cache.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      if (req.mode === 'navigate') {
+        const page = await cache.match('./index.html');
+        if (page) return page;
+      }
+      throw e;
+    }
+  })());
+});

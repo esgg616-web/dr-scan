@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DR Scan — ระบบคัดกรองเบาหวานขึ้นตา</title>
+<meta name="theme-color" content="#0d1613">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -223,48 +227,228 @@
 
   .model-status{margin-top:10px; font-size:0.8rem; color:var(--muted); text-align:center;}
   .hidden{display:none;}
+
+  /* ---------- แถบโหลดโมเดล ---------- */
+  .load-track{height:4px; background:var(--panel-alt); border-radius:2px; overflow:hidden; margin-top:8px;}
+  .load-fill{height:100%; width:0%; background:var(--teal); transition:width .2s;}
+
+  /* ---------- กล่องตรวจคุณภาพ ---------- */
+  .section-title{font-size:0.85rem; font-weight:600; margin:18px 0 8px; color:var(--text);}
+  .qc-row{
+    display:grid; grid-template-columns:20px 1fr auto; gap:8px; align-items:center;
+    padding:7px 0; border-top:1px solid var(--hairline); font-size:0.82rem;
+  }
+  .qc-row:first-child{border-top:none;}
+  .qc-icon{font-weight:700; text-align:center;}
+  .qc-icon.ok{color:var(--mint);}
+  .qc-icon.bad{color:var(--coral);}
+  .qc-val{font-family:'Space Grotesk', sans-serif; color:var(--muted); font-size:0.78rem; text-align:right;}
+  .qc-val b{color:var(--text); font-weight:500;}
+  .qc-tip{grid-column:2 / 4; color:var(--amber); font-size:0.78rem; line-height:1.5;}
+
+  /* ---------- เกี่ยวกับโมเดล ---------- */
+  details.about summary{
+    cursor:pointer; list-style:none; font-weight:600; font-size:0.95rem;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  details.about summary::-webkit-details-marker{display:none;}
+  details.about summary::after{content:'＋'; color:var(--teal); font-size:1rem;}
+  details.about[open] summary::after{content:'－';}
+  .about-body{font-size:0.83rem; color:var(--muted); margin-top:14px;}
+  .about-body h3{font-size:0.88rem; color:var(--text); margin:20px 0 8px; font-weight:600;}
+  .about-body h3:first-child{margin-top:0;}
+  .about-body ul{margin:0; padding-left:18px;}
+  .about-body li{margin-bottom:4px;}
+  .stat-grid{display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;}
+  .stat{background:var(--panel-alt); border:1px solid var(--hairline); border-radius:7px; padding:10px 12px;}
+  .stat .v{font-family:'Space Grotesk', sans-serif; font-size:1.25rem; font-weight:600; color:var(--text);}
+  .stat .k{font-size:0.75rem;}
+  table.cm{border-collapse:collapse; width:100%; font-family:'Space Grotesk', sans-serif; font-size:0.78rem;}
+  table.cm th, table.cm td{border:1px solid var(--hairline); padding:5px 4px; text-align:center;}
+  table.cm th{color:var(--muted); font-weight:500; background:var(--panel-alt);}
+  table.cm td.diag{color:var(--text); font-weight:600;}
+  .cm-caption{font-size:0.75rem; margin-top:6px;}
+  .warn{color:var(--amber);}
+
+  /* ---------- เลย์เอาต์กว้าง (คอม) / คอลัมน์เดียว (มือถือ) ---------- */
+  .wrap{ max-width:1120px; }
+  .layout{ display:grid; grid-template-columns:1fr; gap:18px; align-items:start; }
+  .layout > div{ min-width:0; }
+  @media (min-width: 900px){
+    .layout{ grid-template-columns:420px 1fr; gap:24px; }
+  }
+  .side-note{ font-size:0.8rem; color:var(--muted); margin-top:10px; text-align:center; }
+  .link-btn{
+    background:none; border:none; padding:0; color:var(--teal); cursor:pointer;
+    font-family:inherit; font-size:0.82rem; text-decoration:underline; text-underline-offset:3px;
+  }
+
+  /* ---------- คำแนะนำก่อนอัปโหลด ---------- */
+  .guide h2{ font-size:1.05rem; margin:0 0 4px; font-weight:600; }
+  .guide .sub{ color:var(--muted); font-size:0.85rem; margin:0 0 16px; }
+  .examples{ display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  @media (max-width: 520px){ .examples{ grid-template-columns:repeat(2, 1fr); } }
+  .ex{ background:var(--panel-alt); border:1px solid var(--hairline); border-radius:8px; padding:10px; text-align:center; }
+  .ex svg{ width:100%; height:auto; display:block; border-radius:6px; }
+  .ex .tag{ margin-top:8px; font-size:0.78rem; line-height:1.4; }
+  .ex .tag b{ display:block; font-size:0.9rem; }
+  .ex.good .tag b{ color:var(--mint); }
+  .ex.bad .tag b{ color:var(--coral); }
+  .how{ margin:18px 0 0; padding:0; list-style:none; display:grid; gap:8px; }
+  .how li{ display:flex; gap:10px; font-size:0.85rem; color:var(--muted); }
+  .how li .n{ font-family:'Space Grotesk', sans-serif; color:var(--teal); font-weight:600; width:16px; flex:none; }
+
+  /* ---------- สเกลระยะ 0–4 ---------- */
+  .scale{ position:relative; margin:4px 0 22px; padding-top:30px; }
+  .scale-bar{ display:flex; height:12px; border-radius:6px; overflow:hidden; gap:2px; }
+  .scale-bar span{ flex:1; opacity:0.35; }
+  .scale-bar span.on{ opacity:1; }
+  .scale-labels{ display:flex; margin-top:6px; }
+  .scale-labels span{ flex:1; text-align:center; font-size:0.72rem; color:var(--muted); }
+  .scale-labels span.on{ color:var(--text); font-weight:600; }
+  .scale-marker{
+    position:absolute; top:0; transform:translateX(-50%); font-size:0.72rem; font-weight:600;
+    background:var(--text); color:var(--bg-deep); padding:2px 8px; border-radius:10px; white-space:nowrap;
+    transition:left .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .scale-marker::after{
+    content:''; position:absolute; left:50%; bottom:-5px; transform:translateX(-50%);
+    border:5px solid transparent; border-bottom:0; border-top-color:var(--text);
+  }
+  .scale-refer{ position:relative; margin-top:8px; height:22px; }
+  .scale-refer div{
+    position:absolute; left:40%; right:0; top:0; border-top:2px solid var(--amber);
+    font-size:0.72rem; color:var(--amber); text-align:center; padding-top:3px;
+  }
+  .verdict{ border-radius:8px; padding:10px 12px; font-size:0.85rem; margin-bottom:18px; }
+  .verdict.refer{ background:rgba(224,149,74,0.12); border:1px solid rgba(224,149,74,0.45); color:#f0b57c; }
+  .verdict.keep{ background:var(--panel-alt); border:1px solid var(--hairline); color:var(--muted); }
+
+  /* ---------- ประวัติภาพรอบนี้ ---------- */
+  .history-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+  .history-head h3{ margin:0; font-size:0.9rem; font-weight:600; }
+  .history-head span{ font-size:0.75rem; color:var(--muted); }
+  .history{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+  .hitem{
+    position:relative; padding:0; border:2px solid transparent; border-radius:8px; overflow:hidden;
+    background:#000; cursor:pointer; aspect-ratio:1 / 1;
+  }
+  .hitem img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .hitem.active{ border-color:var(--teal); }
+  .hitem .badge{
+    position:absolute; left:4px; bottom:4px; font-family:'Space Grotesk', sans-serif;
+    font-size:0.7rem; font-weight:600; padding:1px 6px; border-radius:6px; color:#0d1613;
+  }
+  .history-empty{ font-size:0.8rem; color:var(--muted); }
+
+  /* ---------- ปุ่มบนหัวเว็บ ---------- */
+  .head-row{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+  .head-row h1{ margin:0; }
+  .head-actions{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .ghost-btn{
+    background:transparent; color:var(--text); border:1px solid var(--hairline); border-radius:7px;
+    padding:6px 12px; font-family:inherit; font-size:0.8rem; cursor:pointer; transition:border-color .2s, background .2s;
+  }
+  .ghost-btn:hover{ border-color:var(--teal); background:var(--panel-alt); }
+  .pill{ font-size:0.75rem; color:var(--mint); border:1px solid rgba(123,201,160,0.35); border-radius:999px; padding:4px 10px; }
+
+  /* มือถือ: ค่าที่วัดได้ของแต่ละด่านลงไปอยู่ใต้ชื่อด่าน จะได้ไม่บีบชื่อ */
+  @media (max-width: 520px){
+    .qc-row{ grid-template-columns:20px 1fr; }
+    .qc-val{ grid-column:2; text-align:left; }
+    .qc-tip{ grid-column:2; }
+    .history-head{ flex-direction:column; gap:2px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <h1>DR Scan</h1>
+    <div class="head-row">
+      <h1>DR Scan</h1>
+      <div class="head-actions">
+        <span class="pill hidden" id="offlinePill" title="โมเดลถูกเก็บไว้ในเครื่องแล้ว">● ใช้ออฟไลน์ได้</span>
+        <button class="ghost-btn hidden" id="installBtn">ติดตั้งเป็นแอป</button>
+        <button class="ghost-btn" id="aboutLink">เกี่ยวกับโมเดล</button>
+      </div>
+    </div>
     <p>ระบบคัดกรองภาวะเบาหวานขึ้นตาจากภาพถ่ายจอประสาทตา · ประมวลผลในอุปกรณ์ของคุณ รูปไม่ถูกอัปโหลดไปไหน</p>
   </header>
 
-  <div class="steps">
-    <div class="step active" id="step1"><span class="n">1</span>อัปโหลด</div>
-    <div class="step" id="step2"><span class="n">2</span>วิเคราะห์</div>
-    <div class="step" id="step3"><span class="n">3</span>ผลลัพธ์</div>
+  <div class="layout">
+    <!-- ฝั่งซ้าย: อัปโหลด + ประวัติ -->
+    <div>
+      <div class="steps">
+        <div class="step active" id="step1"><span class="n">1</span>อัปโหลด</div>
+        <div class="step" id="step2"><span class="n">2</span>วิเคราะห์</div>
+        <div class="step" id="step3"><span class="n">3</span>ผลลัพธ์</div>
+      </div>
+
+      <div class="card">
+        <div class="dropzone" id="dropzone">
+          <div class="icon">◎</div>
+          <p>แตะหรือลากภาพถ่ายจอประสาทตา (fundus image) มาวาง<br>รองรับ JPG, PNG</p>
+        </div>
+        <input type="file" id="fileInput" accept="image/*">
+
+        <div class="preview-box hidden" id="previewBox">
+          <img id="previewImg" src="" alt="ภาพที่อัปโหลด">
+          <div class="scanline" id="scanline"></div>
+        </div>
+
+        <button class="primary" id="analyzeBtn" disabled>วิเคราะห์ภาพ</button>
+        <div class="model-status" id="modelStatus">กำลังโหลดโมเดล…</div>
+        <div class="load-track" id="loadTrack"><div class="load-fill" id="loadFill"></div></div>
+        <div class="side-note"><button class="link-btn hidden" id="guideToggle">ภาพแบบไหนใช้ได้?</button></div>
+      </div>
+
+      <div class="card">
+        <div class="history-head"><h3>ภาพที่ตรวจในรอบนี้</h3><span>ไม่บันทึกลงเครื่อง รีเฟรชแล้วหายไป</span></div>
+        <div class="history" id="history"></div>
+        <div class="history-empty" id="historyEmpty">ยังไม่มีภาพ ผลของแต่ละภาพจะเก็บไว้ตรงนี้ให้กดดูย้อนหลังได้</div>
+      </div>
+    </div>
+
+    <!-- ฝั่งขวา: คำแนะนำ / ผลลัพธ์ -->
+    <div>
+      <div class="card guide" id="guideCard">
+        <h2>ภาพแบบไหนใช้ได้</h2>
+        <p class="sub">ระบบอ่านได้เฉพาะภาพจากกล้องถ่ายจอประสาทตา (fundus camera) ที่ชัดและสว่างพอ</p>
+        <div class="examples" id="examples"></div>
+        <ol class="how">
+          <li><span class="n">1</span>เลือกภาพจอประสาทตาจากเครื่อง ใช้ไฟล์ต้นฉบับจากกล้อง ไม่ใช่ภาพที่ถ่ายจากหน้าจอ</li>
+          <li><span class="n">2</span>กด “วิเคราะห์ภาพ” ระบบจะตรวจว่าภาพใช้ได้ก่อน แล้วจึงให้โมเดลอ่าน</li>
+          <li><span class="n">3</span>ดูระยะที่ได้ ถ้าอยู่ระยะ 2 ขึ้นไป หรือระบบประเมินไม่ได้ ควรพบจักษุแพทย์</li>
+        </ol>
+      </div>
+
+      <div class="card hidden" id="resultCard">
+        <div class="result-head">
+          <div class="label" id="resultLabel">—</div>
+          <div class="conf num" id="resultConf">—</div>
+        </div>
+        <div class="result-sub" id="resultSub">ความเชื่อมั่นของการทำนาย</div>
+
+        <div id="scaleBox"></div>
+        <div id="verdictBox"></div>
+
+        <div class="section-title" id="barTitle">ความน่าจะเป็นของแต่ละระยะ</div>
+        <div id="barList"></div>
+
+        <div class="section-title">ตรวจคุณภาพภาพ</div>
+        <div id="qcList"></div>
+
+        <div class="note" style="margin-top:16px"><b>หมายเหตุ:</b> ผลลัพธ์จากโมเดลที่เทรนด้วย APTOS 2019 เป็นระบบคัดกรองเบื้องต้นเพื่อการศึกษา ไม่ใช่การวินิจฉัยทางการแพทย์ หากมีความกังวลเกี่ยวกับสุขภาพตา ควรพบจักษุแพทย์</div>
+      </div>
+    </div>
   </div>
 
-  <div class="card">
-    <div class="dropzone" id="dropzone">
-      <div class="icon">◎</div>
-      <p>แตะเพื่อเลือกภาพถ่ายจอประสาทตา (fundus image)<br>รองรับ JPG, PNG</p>
-    </div>
-    <input type="file" id="fileInput" accept="image/*">
-
-    <div class="preview-box hidden" id="previewBox">
-      <img id="previewImg" src="" alt="ภาพที่อัปโหลด">
-      <div class="scanline" id="scanline"></div>
-    </div>
-
-    <button class="primary" id="analyzeBtn" disabled>วิเคราะห์ภาพ</button>
-    <div class="model-status" id="modelStatus">กำลังโหลดโมเดล…</div>
-  </div>
-
-  <div class="card hidden" id="resultCard">
-    <div class="result-head">
-      <div class="label" id="resultLabel">—</div>
-      <div class="conf num" id="resultConf">—</div>
-    </div>
-    <div class="result-sub" id="resultSub">ความเชื่อมั่นของการทำนาย</div>
-
-    <div id="barList"></div>
-
-    <div class="note"><b>หมายเหตุ:</b> ผลลัพธ์จากโมเดลที่เทรนด้วย APTOS 2019 เป็นระบบคัดกรองเบื้องต้นเพื่อการศึกษา ไม่ใช่การวินิจฉัยทางการแพทย์ หากมีความกังวลเกี่ยวกับสุขภาพตา ควรพบจักษุแพทย์</div>
+  <div class="card" style="margin-top:6px">
+    <details class="about" id="aboutBox">
+      <summary>เกี่ยวกับโมเดลและข้อจำกัด</summary>
+      <div class="about-body" id="aboutBody"></div>
+    </details>
   </div>
 
 </div>
@@ -285,29 +469,295 @@ const CLASSES = [
     desc:'จอประสาทตาขาดเลือดรุนแรง เกิดการสร้างหลอดเลือดใหม่ที่ผิดปกติ เปราะบาง แตกง่าย และอาจมีเลือดออกในน้ำวุ้นตา ทำให้เกิดพังผืดดึงรั้งจอประสาทตา เสี่ยงสูญเสียการมองเห็นอย่างรุนแรง' },
 ];
 
+// ===== สถิติของโมเดล (ชุด val 733 รูป) — เทรนใหม่แล้วแก้ตรงนี้ที่เดียว =====
+const MODEL_STATS = {
+  arch: 'EfficientNet-B0 (pretrained ImageNet) ภาพขนาด 320×320',
+  data: 'APTOS 2019 Blindness Detection (Kaggle) 3,662 รูป แบ่ง train 2,929 / val 733 แบบ stratified',
+  evalSet: 'ชุด val 733 รูป',
+  accuracy: 0.835, qwk: 0.892, auc: 0.936, macroF1: 0.70,
+  // แถว = เกรดจริง, คอลัมน์ = เกรดที่โมเดลทาย
+  cm: [
+    [350,  8,   3,  0,  0],
+    [  4, 46,  22,  1,  1],
+    [  0, 18, 164, 12,  6],
+    [  1,  0,  13, 18,  7],
+    [  0,  7,  11,  7, 34],
+  ],
+  limitations: [
+    'ใช้ชุด val ทั้งเลือกการตั้งค่าและวัดผล และยังไม่มีชุด test แยก ตัวเลขจึงอาจสูงกว่าความจริง',
+    'APTOS ไม่มีรหัสผู้ป่วย ภาพตาซ้ายและขวาของคนเดียวกันอาจอยู่ทั้งในชุด train และ val',
+    'ยังไม่เคยทดสอบกับภาพจากโรงพยาบาลหรือกล้องรุ่นอื่น ผลกับภาพจริงอาจต่ำกว่านี้',
+    'ระยะ 3 (Severe) และระยะ 4 (PDR) ยังทายผิดบ่อย และมีภาพ PDR บางภาพถูกทายเป็นระยะ 1',
+    'โมเดลรู้จักเฉพาะเบาหวานขึ้นตา โรคตาอื่น เช่น ต้อหิน จอตาเสื่อม หรือสายตาสั้นมาก อาจถูกทายผิดเป็นระยะใดระยะหนึ่ง',
+    'ด่านตรวจคุณภาพและด่านตรวจภาพ fundus เป็นกฎที่ตั้งเอง ไม่ใช่ส่วนที่โมเดลเรียนรู้',
+  ],
+};
+
 const MODEL_URL = 'model.onnx';
 const MODEL_CFG_URL = 'model_config.json';
 const MAX_PIXELS = 12e6; // กันรูปใหญ่เกินจนมือถือหน่วยความจำไม่พอ
+const MAX_HISTORY = 12;  // เก็บผลย้อนหลังในหน่วยความจำได้กี่ภาพ
 
-const dropzone   = document.getElementById('dropzone');
-const fileInput  = document.getElementById('fileInput');
-const previewBox = document.getElementById('previewBox');
-const previewImg = document.getElementById('previewImg');
-const scanline   = document.getElementById('scanline');
-const analyzeBtn = document.getElementById('analyzeBtn');
-const modelStatus= document.getElementById('modelStatus');
-const resultCard = document.getElementById('resultCard');
-const resultLabel= document.getElementById('resultLabel');
-const resultConf = document.getElementById('resultConf');
-const resultSub  = document.getElementById('resultSub');
-const barList    = document.getElementById('barList');
-const step1 = document.getElementById('step1');
-const step2 = document.getElementById('step2');
-const step3 = document.getElementById('step3');
+const $ = id => document.getElementById(id);
+const dropzone = $('dropzone'), fileInput = $('fileInput'), previewBox = $('previewBox'), previewImg = $('previewImg');
+const scanline = $('scanline'), analyzeBtn = $('analyzeBtn'), modelStatus = $('modelStatus');
+const loadTrack = $('loadTrack'), loadFill = $('loadFill');
+const resultCard = $('resultCard'), resultLabel = $('resultLabel'), resultConf = $('resultConf'), resultSub = $('resultSub');
+const scaleBox = $('scaleBox'), verdictBox = $('verdictBox'), barTitle = $('barTitle'), barList = $('barList'), qcList = $('qcList');
+const guideCard = $('guideCard'), guideToggle = $('guideToggle');
+const historyEl = $('history'), historyEmpty = $('historyEmpty');
+const step1 = $('step1'), step2 = $('step2'), step3 = $('step3');
 
-let currentFile = null;
+let currentFile = null, currentUrl = null;
 let session = null;
 let imgSize = 320;
+let history = [];      // [{id, url, topIdx, probs, a}] ใหม่สุดอยู่หน้า
+let activeId = null, nextId = 1;
+
+function setStep(n){
+  [step1, step2, step3].forEach((s, i) => s.classList.toggle('active', i === n - 1));
+}
+
+// ---------- ภาพตัวอย่างในคำแนะนำ (วาดเอง ไม่ใช่ภาพผู้ป่วย) ----------
+function fundusSvg(id, extra = ''){
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs><filter id="blur-${id}"><feGaussianBlur stdDeviation="3"/></filter></defs>
+    <rect width="100" height="100" fill="#000"/>
+    <g ${extra}>
+      <circle cx="50" cy="50" r="42" fill="#c8642f"/>
+      <circle cx="50" cy="50" r="42" fill="none" stroke="#a24a22" stroke-width="1"/>
+      <path d="M64 44 C54 30 38 26 18 30 M64 44 C54 58 38 66 20 72 M64 44 C72 32 78 28 88 26 M64 44 C74 56 80 64 86 72 M40 32 C36 40 34 48 36 58"
+            fill="none" stroke="#7a1f14" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="64" cy="44" r="7" fill="#f2c27a"/>
+    </g>
+  </svg>`;
+}
+function eyePhotoSvg(){
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <rect width="100" height="100" fill="#d9a882"/>
+    <path d="M12 52 Q50 20 88 52 Q50 80 12 52 Z" fill="#f4eee8" stroke="#8a5a3c" stroke-width="2"/>
+    <circle cx="50" cy="51" r="15" fill="#5b3a24"/>
+    <circle cx="50" cy="51" r="7" fill="#111"/>
+    <circle cx="54" cy="47" r="3" fill="#fff"/>
+  </svg>`;
+}
+function renderExamples(){
+  const items = [
+    { cls:'good', svg: fundusSvg('g'), title:'✓ ใช้ได้', text:'วงกลมสีส้มแดงบนพื้นดำ เห็นเส้นเลือดชัด' },
+    { cls:'bad',  svg: fundusSvg('b', 'filter="url(#blur-b)"'), title:'✗ เบลอ', text:'โฟกัสไม่เข้า หรือภาพถูกบีบอัด' },
+    { cls:'bad',  svg: fundusSvg('d', 'opacity="0.28"'), title:'✗ มืดเกินไป', text:'แสงไม่พอ หรือรูม่านตาเล็ก' },
+    { cls:'bad',  svg: eyePhotoSvg(), title:'✗ รูปตาจากมือถือ', text:'ต้องเป็นภาพจากกล้องจอประสาทตา' },
+  ];
+  $('examples').innerHTML = items.map(it =>
+    `<div class="ex ${it.cls}">${it.svg}<div class="tag"><b>${it.title}</b>${it.text}</div></div>`).join('');
+}
+
+// ---------- เลือกรูป ----------
+dropzone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => { if (e.target.files && e.target.files[0]) loadImage(e.target.files[0]); fileInput.value = ''; });
+['dragover','dragleave','drop'].forEach(evt => {
+  dropzone.addEventListener(evt, e => {
+    e.preventDefault();
+    dropzone.classList.toggle('drag', evt === 'dragover');
+    if (evt === 'drop' && e.dataTransfer.files[0]) loadImage(e.dataTransfer.files[0]);
+  });
+});
+$('aboutLink').addEventListener('click', () => {
+  const box = $('aboutBox');
+  box.open = true;
+  box.scrollIntoView({ behavior:'smooth', block:'start' });
+});
+
+// ---------- ติดตั้งเป็นแอป / ใช้ออฟไลน์ ----------
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();               // เก็บไว้ให้ผู้ใช้กดเองจากปุ่ม
+  installPrompt = e;
+  $('installBtn').classList.remove('hidden');
+});
+$('installBtn').addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  $('installBtn').classList.add('hidden');
+});
+window.addEventListener('appinstalled', () => $('installBtn').classList.add('hidden'));
+
+// ลงทะเบียน service worker หลังโหลดโมเดลเสร็จ ไฟล์ใหญ่จะได้มาจาก cache ของเบราว์เซอร์ ไม่ต้องโหลดซ้ำ
+async function enableOffline(){
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  try {
+    await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    const keys = await caches.keys();
+    const heavy = keys.find(k => k.startsWith('drscan-heavy-'));
+    if (heavy && await (await caches.open(heavy)).match('model.onnx')) $('offlinePill').classList.remove('hidden');
+  } catch (e) {
+    console.warn('ใช้งานออฟไลน์ไม่ได้ในเบราว์เซอร์นี้', e);
+  }
+}
+
+guideToggle.addEventListener('click', () => {
+  guideCard.classList.toggle('hidden');
+  if (!guideCard.classList.contains('hidden')) guideCard.scrollIntoView({ behavior:'smooth', block:'nearest' });
+});
+
+function inHistory(url){ return history.some(h => h.url === url); }
+
+function loadImage(file){
+  if (currentUrl && !inHistory(currentUrl)) URL.revokeObjectURL(currentUrl); // ภาพที่ยังไม่ได้วิเคราะห์ ทิ้งได้
+  currentFile = file;
+  currentUrl = URL.createObjectURL(file);
+  previewImg.src = currentUrl;
+  previewBox.classList.remove('hidden');
+  analyzeBtn.disabled = !session;
+  resultCard.classList.add('hidden');
+  activeId = null;
+  renderHistory();
+  setStep(1);
+}
+
+// ---------- วิเคราะห์ ----------
+analyzeBtn.addEventListener('click', async () => {
+  if (!currentFile || !session) return;
+  analyzeBtn.disabled = true;
+  setStep(2);
+  scanline.classList.remove('on'); void scanline.offsetWidth; scanline.classList.add('on');
+  await new Promise(r => setTimeout(r, 60)); // ให้ UI วาดแอนิเมชันก่อนเริ่มคำนวณหนัก
+
+  try {
+    const { data, w, h } = await readPixels(currentFile);
+    const x = DRCore.preprocess(data, w, h, imgSize);
+    const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', x, [1, 3, imgSize, imgSize]) });
+    const probs = DRCore.softmax(out[session.outputNames[0]].data);
+    const q = DRCore.measureQuality(data, w, h);
+    const f = DRCore.checkFundus(data, w, h);
+    const a = DRCore.assess(q, probs, f);
+    const entry = { id: nextId++, url: currentUrl, topIdx: probs.indexOf(Math.max(...probs)), probs, a };
+    addToHistory(entry);
+    currentFile = null;            // ภาพนี้วิเคราะห์แล้ว ต้องเลือกภาพใหม่ก่อนกดอีกครั้ง
+    showEntry(entry);
+  } catch (err) {
+    console.error(err);
+    setStep(1);
+    alert('วิเคราะห์ไม่สำเร็จ ลองรูปอื่น หรือรีเฟรชหน้าแล้วลองใหม่');
+    analyzeBtn.disabled = false;
+  }
+});
+
+// ---------- ประวัติ ----------
+function addToHistory(entry){
+  history.unshift(entry);
+  while (history.length > MAX_HISTORY) {
+    const old = history.pop();
+    if (old.url !== currentUrl) URL.revokeObjectURL(old.url);
+  }
+}
+
+function badgeOf(h){
+  if (!h.a.isFundus) return { text:'✗', color:'#a9b8c6' };
+  if (!h.a.assessable) return { text:'?', color:'#a9b8c6' };
+  return { text: h.topIdx === 0 ? 'ปกติ' : 'ระยะ ' + h.topIdx, color: CLASSES[h.topIdx].color };
+}
+
+function renderHistory(){
+  historyEmpty.classList.toggle('hidden', history.length > 0);
+  historyEl.innerHTML = history.map(h => {
+    const b = badgeOf(h);
+    return `<button class="hitem ${h.id === activeId ? 'active' : ''}" data-id="${h.id}" aria-label="ดูผลภาพที่ ${h.id}">
+      <img src="${h.url}" alt=""><span class="badge" style="background:${b.color}">${b.text}</span></button>`;
+  }).join('');
+}
+historyEl.addEventListener('click', e => {
+  const btn = e.target.closest('.hitem');
+  if (!btn) return;
+  const h = history.find(x => x.id === Number(btn.dataset.id));
+  if (!h) return;
+  currentFile = null;
+  currentUrl = h.url;
+  previewImg.src = h.url;
+  previewBox.classList.remove('hidden');
+  analyzeBtn.disabled = true;
+  showEntry(h);
+});
+
+function showEntry(h){
+  activeId = h.id;
+  renderHistory();
+  renderResult(h.topIdx, h.probs, h.a);
+  guideCard.classList.add('hidden');
+  guideToggle.classList.remove('hidden');
+  setStep(3);
+}
+
+// ---------- แสดงผล ----------
+function renderScale(topIdx){
+  const segs = CLASSES.map((c, i) => `<span class="${i === topIdx ? 'on' : ''}" style="background:${c.color}"></span>`).join('');
+  const labels = CLASSES.map((c, i) => `<span class="${i === topIdx ? 'on' : ''}">${i}</span>`).join('');
+  scaleBox.innerHTML = `<div class="scale">
+      <div class="scale-marker" style="left:${(topIdx + 0.5) * 20}%">ภาพนี้</div>
+      <div class="scale-bar">${segs}</div>
+      <div class="scale-labels">${labels}</div>
+      <div class="scale-refer"><div>ระยะ 2 ขึ้นไป ควรพบจักษุแพทย์</div></div>
+    </div>`;
+  verdictBox.innerHTML = topIdx >= 2
+    ? `<div class="verdict refer">ผลนี้อยู่ในกลุ่มที่ควรพบจักษุแพทย์ (ระยะ 2 ขึ้นไป) การแยกระหว่างระยะ 2, 3 และ 4 ของโมเดลยังคลาดเคลื่อนได้</div>`
+    : `<div class="verdict keep">ผลนี้ยังไม่ถึงเกณฑ์ส่งต่อ แต่ผู้ป่วยเบาหวานควรตรวจจอประสาทตาตามรอบอย่างน้อยปีละครั้ง</div>`;
+}
+
+function renderResult(topIdx, probs, a){
+  resultCard.classList.remove('hidden');
+  barList.classList.remove('hidden');
+  barTitle.classList.remove('hidden');
+  scaleBox.innerHTML = ''; verdictBox.innerHTML = '';
+  if (!a.isFundus) {
+    resultLabel.textContent = 'ไม่ใช่ภาพจอประสาทตา';
+    resultLabel.style.color = '#a9b8c6';
+    resultConf.textContent = '—';
+    resultSub.textContent = 'ระบบนี้อ่านได้เฉพาะภาพถ่ายจอประสาทตาจากกล้อง fundus จึงไม่แสดงผลของโมเดล ถ้าแน่ใจว่าเป็นภาพ fundus ให้ดูรายละเอียดด้านล่าง';
+    barList.classList.add('hidden');
+    barTitle.classList.add('hidden');
+  } else if (a.assessable) {
+    resultLabel.textContent = CLASSES[topIdx].name;
+    resultLabel.style.color = CLASSES[topIdx].color;
+    resultConf.textContent = (probs[topIdx]*100).toFixed(1) + '%';
+    resultSub.textContent = CLASSES[topIdx].desc;
+    barList.style.opacity = 1;
+    renderScale(topIdx);
+  } else {
+    resultLabel.textContent = 'ประเมินไม่ได้ — ควรให้แพทย์ตรวจ';
+    resultLabel.style.color = '#a9b8c6';
+    resultConf.textContent = '?';
+    resultSub.textContent = 'สาเหตุ: ' + a.reasons.join(' · ') +
+      ' — ค่าด้านล่างเป็นเพียงผลดิบของโมเดล ห้ามใช้อ้างอิง';
+    barList.style.opacity = 0.4;
+  }
+
+  // กล่องตรวจคุณภาพ: แสดงทุกด่าน พร้อมคำแนะนำในข้อที่ไม่ผ่าน
+  qcList.innerHTML = a.checks.map(c => `
+    <div class="qc-row">
+      <div class="qc-icon ${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓' : '✗'}</div>
+      <div>${c.label}</div>
+      <div class="qc-val"><b>${c.value}</b> · เกณฑ์ ${c.need}</div>
+      ${c.ok ? '' : `<div class="qc-tip">${c.tip}</div>`}
+    </div>`).join('');
+
+  barList.innerHTML = '';
+  CLASSES.forEach((c, idx) => {
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="cls-name">${c.short}</div>
+      <div class="bar-track"><div class="bar-fill" style="background:${c.color}"></div></div>
+      <div class="pct">${(probs[idx]*100).toFixed(1)}%</div>
+    `;
+    barList.appendChild(row);
+    requestAnimationFrame(() => { row.querySelector('.bar-fill').style.width = (probs[idx]*100) + '%'; });
+  });
+  if (window.matchMedia('(max-width: 899px)').matches) resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 
 // ---------- โหลดโมเดล ----------
 async function initModel(){
@@ -319,12 +769,13 @@ async function initModel(){
       const cfg = await (await fetch(MODEL_CFG_URL)).json();
       if (cfg.img_size) imgSize = cfg.img_size;
     } catch(e) {}
-    const resp = await fetch(MODEL_URL);
-    if (!resp.ok) throw new Error('โหลด model.onnx ไม่ได้ (HTTP ' + resp.status + ')');
-    const buf = await resp.arrayBuffer();
-    session = await ort.InferenceSession.create(new Uint8Array(buf), { executionProviders: ['wasm'] });
+    const buf = await fetchWithProgress(MODEL_URL);
+    modelStatus.textContent = 'กำลังเตรียมโมเดล…';
+    session = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'] });
     modelStatus.textContent = 'โมเดลพร้อมใช้งาน';
+    loadTrack.classList.add('hidden');
     if (currentFile) analyzeBtn.disabled = false;
+    enableOffline();
   } catch (err) {
     console.error(err);
     modelStatus.textContent = 'โหลดโมเดลไม่สำเร็จ: ' + (err && err.message ? err.message : err) +
@@ -332,26 +783,97 @@ async function initModel(){
   }
 }
 
-// ---------- เลือกรูป ----------
-dropzone.addEventListener('click', () => fileInput.click());
-fileInput.addEventListener('change', e => { if (e.target.files && e.target.files[0]) loadImage(e.target.files[0]); });
-['dragover','dragleave','drop'].forEach(evt => {
-  dropzone.addEventListener(evt, e => {
-    e.preventDefault();
-    dropzone.classList.toggle('drag', evt === 'dragover');
-    if (evt === 'drop' && e.dataTransfer.files[0]) loadImage(e.dataTransfer.files[0]);
-  });
-});
+// โหลดไฟล์พร้อมแสดงความคืบหน้า (ถ้าเบราว์เซอร์ไม่รองรับ stream ก็โหลดแบบปกติ)
+async function fetchWithProgress(url){
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error('โหลด model.onnx ไม่ได้ (HTTP ' + resp.status + ')');
+  const total = Number(resp.headers.get('Content-Length')) || 0;
+  if (!resp.body || !resp.body.getReader) return new Uint8Array(await resp.arrayBuffer());
+  const reader = resp.body.getReader();
+  const chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    const mb = (got / 1048576).toFixed(1);
+    if (total && got <= total) {
+      loadFill.style.width = Math.min(100, got / total * 100) + '%';
+      modelStatus.textContent = `กำลังโหลดโมเดล ${mb} / ${(total / 1048576).toFixed(1)} MB (ครั้งแรกเท่านั้นที่นานหน่อย)`;
+    } else {
+      modelStatus.textContent = `กำลังโหลดโมเดล ${mb} MB…`;
+    }
+  }
+  const out = new Uint8Array(got);
+  let off = 0;
+  for (const c of chunks) { out.set(c, off); off += c.length; }
+  return out;
+}
 
-function loadImage(file){
-  currentFile = file;
-  previewImg.src = URL.createObjectURL(file);
-  previewBox.classList.remove('hidden');
-  analyzeBtn.disabled = !session;
-  resultCard.classList.add('hidden');
-  step2.classList.remove('active');
-  step3.classList.remove('active');
-  step1.classList.add('active');
+// ---------- เกี่ยวกับโมเดล ----------
+function renderAbout(){
+  const s = MODEL_STATS, cm = s.cm;
+  const rowSum = cm.map(r => r.reduce((a, b) => a + b, 0));
+  const total = rowSum.reduce((a, b) => a + b, 0);
+  const pct = v => (v * 100).toFixed(1) + '%';
+  const recall = cm.map((r, i) => rowSum[i] ? r[i] / rowSum[i] : 0);
+  // คัดกรองแบบ 2 กลุ่ม คำนวณจากเมทริกซ์
+  let dr = 0, drHit = 0, ref = 0, refHit = 0, non = 0, nonHit = 0;
+  cm.forEach((r, i) => r.forEach((v, j) => {
+    if (i >= 1) { dr += v; if (j >= 1) drHit += v; }
+    if (i >= 2) { ref += v; if (j >= 2) refHit += v; }
+    else        { non += v; if (j <= 1) nonHit += v; }
+  }));
+  const normalHit = cm[0][0] / rowSum[0];
+  const pdrAsMild = cm[4][1];
+
+  let cmHtml = '<table class="cm"><tr><th>จริง \\ ทาย</th>' +
+    CLASSES.map(c => `<th>${c.short.replace('ระยะ ', '')}</th>`).join('') + '</tr>';
+  cm.forEach((r, i) => {
+    cmHtml += `<tr><th>${CLASSES[i].short}</th>` +
+      r.map((v, j) => `<td class="${i === j ? 'diag' : ''}">${v}</td>`).join('') + '</tr>';
+  });
+  cmHtml += '</table>';
+
+  document.getElementById('aboutBody').innerHTML = `
+    <h3>ผลการทดสอบ (${s.evalSet})</h3>
+    <div class="stat-grid">
+      <div class="stat"><div class="v">${pct(s.accuracy)}</div><div class="k">ทายระยะถูกตรงเป๊ะ (Accuracy)</div></div>
+      <div class="stat"><div class="v">${s.qwk.toFixed(3)}</div><div class="k">Quadratic Weighted Kappa</div></div>
+      <div class="stat"><div class="v">${pct(drHit / dr)}</div><div class="k">ตรวจพบเมื่อมีภาวะ (ระยะ 1–4)</div></div>
+      <div class="stat"><div class="v">${pct(refHit / ref)}</div><div class="k">ตรวจพบระยะที่ควรส่งต่อแพทย์ (2–4)</div></div>
+    </div>
+    <h3>ความแม่นยำแยกตามระยะ (Recall)</h3>
+    ${CLASSES.map((c, i) => `
+      <div class="bar-row">
+        <div class="cls-name">${c.short}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${recall[i] * 100}%;background:${c.color}"></div></div>
+        <div class="pct">${(recall[i] * 100).toFixed(0)}%</div>
+      </div>`).join('')}
+    <h3>Confusion matrix</h3>
+    ${cmHtml}
+    <div class="cm-caption">แถว = ระยะจริง, คอลัมน์ = ระยะที่โมเดลทาย, ตัวหนา = ทายถูก (รวม ${total} รูป)</div>
+    <ul style="margin-top:10px">
+      <li>ทายว่าปกติได้ถูกเมื่อตาปกติจริง ${pct(normalHit)}</li>
+      <li>ทายว่าไม่ต้องส่งต่อได้ถูกเมื่อไม่ต้องส่งต่อจริง ${pct(nonHit / non)}</li>
+      <li class="warn">ภาพระยะ 4 (PDR) ${pdrAsMild} จาก ${rowSum[4]} รูปถูกทายเป็นระยะ 1 ซึ่งเป็นความผิดพลาดที่อันตรายที่สุด</li>
+    </ul>
+    <h3>ข้อมูลและโมเดล</h3>
+    <ul>
+      <li>ข้อมูล: ${s.data}</li>
+      <li>โมเดล: ${s.arch}</li>
+      <li>ROC AUC ${s.auc.toFixed(3)}, macro-F1 ${s.macroF1.toFixed(2)}</li>
+      <li>ประมวลผลในเบราว์เซอร์ด้วย onnxruntime-web รูปไม่ถูกส่งออกจากเครื่อง</li>
+    </ul>
+    <h3>ข้อจำกัด</h3>
+    <ul>${s.limitations.map(t => `<li>${t}</li>`).join('')}</ul>
+    <h3>เกณฑ์ด่านตรวจภาพ</h3>
+    <ul>
+      <li>ความคมชัด ≥ ${DRCore.CFG.MIN_SHARPNESS}, คอนทราสต์ ≥ ${DRCore.CFG.MIN_CONTRAST}, ความสว่าง ≥ ${DRCore.CFG.MIN_BRIGHTNESS}, ความมั่นใจ ≥ ${DRCore.CFG.MIN_CONFIDENCE * 100}%</li>
+      <li>ภาพ fundus: มุมภาพมืด ≥ ${DRCore.CFG.FUNDUS_CORNER_DARK * 100}%, สัดส่วนสีแดง/เขียว ≥ ${DRCore.CFG.FUNDUS_R_OVER_G} และแดง/น้ำเงิน ≥ ${DRCore.CFG.FUNDUS_R_OVER_B}, พิกเซลสีขาว ≤ ${DRCore.CFG.FUNDUS_MAX_WHITE * 100}%</li>
+    </ul>
+    <p style="margin-top:16px">โปรเจกต์นี้เป็นต้นแบบเพื่อการศึกษา ไม่ใช่เครื่องมือแพทย์ และไม่ผ่านการรับรองทางคลินิก</p>
+  `;
 }
 
 async function readPixels(file){
@@ -368,67 +890,10 @@ async function readPixels(file){
   return { data, w, h };
 }
 
-// ---------- วิเคราะห์ ----------
-analyzeBtn.addEventListener('click', async () => {
-  if (!currentFile || !session) return;
-  analyzeBtn.disabled = true;
-  step1.classList.remove('active');
-  step2.classList.add('active');
-  scanline.classList.remove('on'); void scanline.offsetWidth; scanline.classList.add('on');
-  await new Promise(r => setTimeout(r, 60)); // ให้ UI วาดแอนิเมชันก่อนเริ่มคำนวณหนัก
 
-  try {
-    const { data, w, h } = await readPixels(currentFile);
-    const x = DRCore.preprocess(data, w, h, imgSize);
-    const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', x, [1, 3, imgSize, imgSize]) });
-    const probs = DRCore.softmax(out[session.outputNames[0]].data);
-    const q = DRCore.measureQuality(data, w, h);
-    const a = DRCore.assess(q, probs);
-    renderResult(probs.indexOf(Math.max(...probs)), probs, a.assessable, a.reasons);
-    step2.classList.remove('active');
-    step3.classList.add('active');
-  } catch (err) {
-    console.error(err);
-    step2.classList.remove('active');
-    step1.classList.add('active');
-    alert('วิเคราะห์ไม่สำเร็จ ลองรูปอื่น หรือรีเฟรชหน้าแล้วลองใหม่');
-  } finally {
-    analyzeBtn.disabled = false;
-  }
-});
-
-function renderResult(topIdx, probs, assessable = true, reasons = []){
-  resultCard.classList.remove('hidden');
-  if (assessable) {
-    resultLabel.textContent = CLASSES[topIdx].name;
-    resultLabel.style.color = CLASSES[topIdx].color;
-    resultConf.textContent = (probs[topIdx]*100).toFixed(1) + '%';
-    resultSub.textContent = CLASSES[topIdx].desc;
-    barList.style.opacity = 1;
-  } else {
-    resultLabel.textContent = 'ประเมินไม่ได้ — ควรให้แพทย์ตรวจ';
-    resultLabel.style.color = '#a9b8c6';
-    resultConf.textContent = '?';
-    resultSub.textContent = 'สาเหตุ: ' + reasons.join(' · ') +
-      ' — ค่าด้านล่างเป็นเพียงผลดิบของโมเดล ห้ามใช้อ้างอิง';
-    barList.style.opacity = 0.4;
-  }
-
-  barList.innerHTML = '';
-  CLASSES.forEach((c, idx) => {
-    const row = document.createElement('div');
-    row.className = 'bar-row';
-    row.innerHTML = `
-      <div class="cls-name">${c.short}</div>
-      <div class="bar-track"><div class="bar-fill" style="background:${c.color}"></div></div>
-      <div class="pct">${(probs[idx]*100).toFixed(1)}%</div>
-    `;
-    barList.appendChild(row);
-    requestAnimationFrame(() => { row.querySelector('.bar-fill').style.width = (probs[idx]*100) + '%'; });
-  });
-  resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
+renderExamples();
+renderHistory();
+renderAbout();
 initModel();
 </script>
 </body>
