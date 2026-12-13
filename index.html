@@ -229,6 +229,49 @@
   .model-status{margin-top:10px; font-size:0.8rem; color:var(--muted); text-align:center;}
   .hidden{display:none;}
 
+  /* ---------- หลายภาพ ---------- */
+  .batch-pick{ margin-top:12px; }
+  .batch-pick-head{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:0.85rem; margin-bottom:8px; }
+  .batch-thumbs{ display:grid; grid-template-columns:repeat(6, 1fr); gap:4px; }
+  .batch-thumbs img, .batch-thumbs .more{ width:100%; aspect-ratio:1; object-fit:cover; border-radius:4px; background:#000; display:block; }
+  .batch-thumbs .more{ display:flex; align-items:center; justify-content:center; font-size:0.75rem; color:var(--muted); background:var(--panel-alt); }
+  .batch-pick-note{ font-size:0.75rem; color:var(--amber); margin:6px 0 0; }
+  .batch-progress{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; font-size:0.8rem; color:var(--muted); }
+  .batch-progress.hidden{ display:none; }
+  .batch-lead{ font-size:0.9rem; margin:0 0 10px; }
+  .batch-lead b{ color:#f2b67a; }
+  .batch-bar{ display:flex; height:14px; border-radius:7px; overflow:hidden; background:var(--panel-alt); margin:0 0 10px; }
+  .batch-bar span{ display:block; height:100%; }
+  .batch-bar span + span{ box-shadow:inset 1px 0 0 rgba(0,0,0,.35); }
+  .batch-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:0.8rem; color:var(--muted); margin-bottom:12px; }
+  .batch-legend i, .st-dot{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+  .batch-legend b{ color:var(--text); }
+  .batch-tools{ display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; font-size:0.8rem; color:var(--muted); margin-bottom:8px; }
+  .batch-tools label{ display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .batch-tools select{ background:var(--panel-alt); color:var(--text); border:1px solid var(--hairline); border-radius:6px; padding:3px 6px; font-family:inherit; font-size:0.8rem; }
+  .batch-table-wrap{ max-height:440px; overflow:auto; border:1px solid var(--hairline); border-radius:8px; }
+  table.batch-table{ border-collapse:collapse; width:100%; font-size:0.8rem; }
+  table.batch-table th{ position:sticky; top:0; z-index:1; background:var(--panel-alt); color:var(--muted); font-weight:500; text-align:left; padding:6px 8px; white-space:nowrap; }
+  table.batch-table td{ border-top:1px solid var(--hairline); padding:5px 8px; vertical-align:middle; white-space:nowrap; }
+  table.batch-table tr.row{ cursor:pointer; }
+  table.batch-table tr.row:hover td{ background:rgba(79,168,154,0.06); }
+  table.batch-table tr.active td{ background:rgba(79,168,154,0.16); }
+  table.batch-table img{ width:36px; height:36px; object-fit:cover; border-radius:4px; display:block; background:#000; }
+  table.batch-table .fname{ max-width:170px; overflow:hidden; text-overflow:ellipsis; }
+  table.batch-table .num{ text-align:right; font-family:'Space Grotesk', sans-serif; }
+  table.batch-table .muted{ color:var(--muted); }
+  .tf-ok{ color:var(--mint); }
+  .tf-bad{ color:var(--coral); }
+  .batch-actions{ flex-wrap:wrap; gap:8px; }
+  @media (max-width: 520px){
+    table.batch-table .fname{ max-width:90px; }
+    table.batch-table th:nth-child(2), table.batch-table td:nth-child(2){ display:none; }
+  }
+  .rp-table{ border-collapse:collapse; width:100%; font-size:8.5pt; margin-top:8px; }
+  .rp-table th, .rp-table td{ border-bottom:1px solid #ddd; padding:2px 4px; text-align:left; }
+  .rp-table th{ background:#eef3f1; }
+  .rp-stats{ display:flex; flex-wrap:wrap; gap:4px 16px; font-size:9.5pt; margin:6px 0; }
+
   /* ---------- ผลแบบนี้เคยถูกแค่ไหน ---------- */
   .trust-bar{ display:flex; height:12px; border-radius:6px; overflow:hidden; background:var(--panel-alt); margin:6px 0 8px; }
   .trust-bar span{ display:block; height:100%; }
@@ -397,7 +440,7 @@
   .behind-foot{ padding:0 14px 12px; font-size:0.74rem; color:var(--muted); }
 
   /* ---------- โหมดภาพเดียว / 2 ตา ---------- */
-  .mode-switch{ display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:9px; background:var(--panel-alt); border:1px solid var(--hairline); margin-bottom:14px; }
+  .mode-switch{ display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; padding:4px; border-radius:9px; background:var(--panel-alt); border:1px solid var(--hairline); margin-bottom:14px; }
   .mode-btn{ border:none; background:transparent; color:var(--muted); font-family:inherit; font-size:0.82rem; padding:8px; border-radius:6px; cursor:pointer; }
   .mode-btn.on{ background:var(--teal); color:#0d1613; font-weight:600; }
   .eye-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
@@ -535,7 +578,8 @@
       <div class="card">
         <div class="mode-switch" role="tablist" aria-label="โหมดการตรวจ">
           <button class="mode-btn on" data-mode="single" role="tab" aria-selected="true">ภาพเดียว</button>
-          <button class="mode-btn" data-mode="pair" role="tab" aria-selected="false">2 ตา (ขวา + ซ้าย)</button>
+          <button class="mode-btn" data-mode="pair" role="tab" aria-selected="false">2 ตา</button>
+          <button class="mode-btn" data-mode="batch" role="tab" aria-selected="false">หลายภาพ</button>
         </div>
         <input type="file" id="fileInput" accept="image/*">
 
@@ -564,6 +608,22 @@
           <p class="pair-help">ระบบจะสรุปผลรายคนโดยยึดข้างที่ผลแย่กว่า ตามหลักการคัดกรองจริง</p>
         </div>
 
+        <div id="batchBox" class="hidden">
+          <input type="file" id="batchInput" accept="image/*" multiple>
+          <input type="file" id="folderInput" webkitdirectory multiple>
+          <div class="dropzone" id="batchDrop">
+            <div class="icon">▦</div>
+            <p>แตะเพื่อเลือกหลายภาพ หรือลากภาพหรือทั้งโฟลเดอร์มาวาง<br>สูงสุด 1,000 ภาพต่อรอบ</p>
+          </div>
+          <div class="side-note"><button class="link-btn hidden" id="folderBtn" type="button">เลือกทั้งโฟลเดอร์</button></div>
+          <div class="batch-pick hidden" id="batchPick">
+            <div class="batch-pick-head"><b id="batchCount"></b><button class="link-btn" id="batchClear" type="button">ล้างรายการ</button></div>
+            <div class="batch-thumbs" id="batchThumbs"></div>
+          </div>
+          <p class="batch-pick-note hidden" id="batchPickNote"></p>
+          <p class="pair-help">ใช้คัดกรองหลายภาพต่อกัน ได้ตารางสรุปที่เรียงภาพที่ควรให้แพทย์ดูไว้ก่อน ดาวน์โหลดเป็น CSV ได้ และถ้ามีเฉลย ใส่ไฟล์ CSV เพื่อวัดความแม่นยำได้</p>
+        </div>
+
         <div class="samples hidden" id="samplesBox">
           <div class="samples-head"><b>ไม่มีภาพ? ลองภาพตัวอย่าง</b><span id="samplesHint">แตะเพื่อวิเคราะห์ทันที</span></div>
           <div class="samples-row" id="samplesRow"></div>
@@ -572,6 +632,8 @@
         <button class="primary" id="analyzeBtn" disabled>วิเคราะห์ภาพ</button>
         <div class="model-status" id="modelStatus">กำลังโหลดโมเดล…</div>
         <div class="load-track" id="loadTrack"><div class="load-fill" id="loadFill"></div></div>
+        <div class="batch-progress hidden" id="batchProgress"><span id="batchProgressText"></span><button class="link-btn" id="batchStopBtn" type="button">หยุด</button></div>
+        <div class="load-track hidden" id="batchTrack"><div class="load-fill" id="batchFill"></div></div>
         <div class="side-note"><button class="link-btn hidden" id="guideToggle">ภาพแบบไหนใช้ได้?</button></div>
       </div>
 
@@ -593,6 +655,26 @@
           <li><span class="n">2</span>กด “วิเคราะห์ภาพ” ระบบจะตรวจว่าภาพใช้ได้ก่อน แล้วจึงให้โมเดลอ่าน</li>
           <li><span class="n">3</span>ดูระยะที่ได้ ถ้าอยู่ระยะ 2 ขึ้นไป หรือระบบประเมินไม่ได้ ควรพบจักษุแพทย์</li>
         </ol>
+      </div>
+
+      <div class="card hidden" id="batchCard">
+        <div class="pair-head"><h2 id="batchTitle">สรุปผลหลายภาพ</h2><span class="pair-time" id="batchTime"></span></div>
+        <p class="batch-lead" id="batchLead"></p>
+        <div class="batch-bar" id="batchBar"></div>
+        <div class="batch-legend" id="batchLegend"></div>
+        <div class="batch-tools">
+          <label>เรียงตาม <select id="batchSort"><option value="risk">ภาพที่ควรดูก่อน</option><option value="order">ลำดับไฟล์</option></select></label>
+          <label><input type="checkbox" id="batchOnlyFlagged"> เฉพาะที่ควรให้แพทย์ดู</label>
+        </div>
+        <div class="batch-table-wrap"><table class="batch-table" id="batchTable"></table></div>
+        <div id="batchEval"></div>
+        <div class="result-actions batch-actions">
+          <input type="file" id="truthInput" accept=".csv,text/csv,text/plain">
+          <button class="ghost-btn" id="truthBtn" type="button">ใส่เฉลย (CSV) เพื่อวัดความแม่นยำ</button>
+          <button class="ghost-btn" id="csvBtn" type="button">ดาวน์โหลด CSV</button>
+          <button class="ghost-btn" id="batchPrintBtn" type="button">พิมพ์สรุป / PDF</button>
+        </div>
+        <p class="pair-help" id="batchNote"></p>
       </div>
 
       <div class="card hidden" id="pairCard">
@@ -807,6 +889,9 @@ function setMode(m){
   });
   $('singleBox').classList.toggle('hidden', m !== 'single');
   $('pairBox').classList.toggle('hidden', m !== 'pair');
+  $('batchBox').classList.toggle('hidden', m !== 'batch');
+  $('batchCard').classList.toggle('hidden', m !== 'batch' || !batchRun);
+  if (samples.length) $('samplesBox').classList.toggle('hidden', m === 'batch');
   updateAnalyzeBtn();
   updateSamplesHint();
 }
@@ -830,6 +915,10 @@ function updateAnalyzeBtn(){
   if (mode === 'single') {
     analyzeBtn.textContent = 'วิเคราะห์ภาพ';
     analyzeBtn.disabled = !(modelReady && currentFile);
+  } else if (mode === 'batch') {
+    const n = batchFiles.length;
+    analyzeBtn.textContent = n ? `วิเคราะห์ทั้งหมด (${n.toLocaleString()} ภาพ)` : 'เลือกภาพก่อน';
+    analyzeBtn.disabled = !(modelReady && n);
   } else {
     const n = (pairSlots.R ? 1 : 0) + (pairSlots.L ? 1 : 0);
     analyzeBtn.textContent = n === 2 ? 'วิเคราะห์ทั้ง 2 ตา' : `เลือกภาพให้ครบ 2 ตา (${n}/2)`;
@@ -899,7 +988,7 @@ function loadImage(file, sample){
 const fmtSec = ms => (ms / 1000).toFixed(ms < 10000 ? 2 : 1);
 
 /** วิเคราะห์ไฟล์ 1 ไฟล์ คืน entry ที่ใส่ในประวัติแล้ว */
-async function analyzeFile(file, url, extra){
+async function analyzeFile(file, url, extra, opts){
   const t0 = performance.now();
   const { data, w, h } = await readPixels(file);
   const tRead = performance.now() - t0;
@@ -907,7 +996,7 @@ async function analyzeFile(file, url, extra){
   r.timings.read = tRead;
   r.timings.wall = performance.now() - t0;
   const entry = Object.assign({ id: nextId++, url, name: file.name || '', time: new Date() }, extra || {}, r);
-  addToHistory(entry);
+  if (!(opts && opts.skipHistory)) addToHistory(entry);
   return entry;
 }
 
@@ -915,6 +1004,7 @@ analyzeBtn.addEventListener('click', async () => {
   if (!modelReady) return;
   if (mode === 'single' && !currentFile) return;
   if (mode === 'pair' && !(pairSlots.R && pairSlots.L)) return;
+  if (mode === 'batch' && !batchFiles.length) return;
   busy = true;
   analyzeBtn.disabled = true;
   analyzeBtn.textContent = 'กำลังวิเคราะห์…';
@@ -927,7 +1017,7 @@ analyzeBtn.addEventListener('click', async () => {
       const entry = await analyzeFile(currentFile, currentUrl, sampleExtra(currentSample));
       currentFile = null; currentSample = null;            // ภาพนี้วิเคราะห์แล้ว ต้องเลือกภาพใหม่ก่อนกดอีกครั้ง
       showEntry(entry);
-    } else {
+    } else if (mode === 'pair') {
       const pairId = nextPairId++, got = {};
       for (const eye of ['R', 'L']) {
         const slot = document.querySelector(`.eye-slot[data-eye="${eye}"]`);
@@ -937,6 +1027,8 @@ analyzeBtn.addEventListener('click', async () => {
       }
       clearPairSlots();
       showEntry(worseOf(got.R, got.L));
+    } else {
+      await runBatch();
     }
   } catch (err) {
     console.error(err);
@@ -1252,7 +1344,7 @@ function reportEyeHtml(h){
   const ok = h.a.isFundus && h.a.assessable;
   const title = h.eye ? `${EYE_NAME[h.eye]} (${h.eye})` : 'ภาพที่ตรวจ';
   let camUrl = '';
-  if (h.cam && ok) {
+  if (h.cam && h.input && ok) {
     const c = document.createElement('canvas');
     drawCamTo(c, h, h.topIdx, true, 0.65);
     camUrl = c.toDataURL('image/png');
@@ -1291,7 +1383,7 @@ function buildReport(h){
 }
 
 $('printBtn').addEventListener('click', async () => {
-  const h = history.find(x => x.id === activeId);
+  const h = history.find(x => x.id === activeId) || (batchRun && batchRun.entries.find(x => x.id === activeId));
   if (!h) return;
   buildReport(h);
   const imgs = [...$('printArea').querySelectorAll('img')];
@@ -1318,7 +1410,7 @@ function camColor(t){
 
 function renderCam(h){
   const box = $('camBox');
-  if (!h.cam || !h.a.isFundus || !h.a.assessable) { box.classList.add('hidden'); camEntry = null; return; }
+  if (!h.cam || !h.input || !h.a.isFundus || !h.a.assessable) { box.classList.add('hidden'); camEntry = null; return; }
   box.classList.remove('hidden');
   camEntry = h;
   camClass = h.topIdx;
@@ -1497,6 +1589,412 @@ async function initModel(){
       ' — ตรวจว่ามีไฟล์ model.onnx และเปิดผ่านลิงก์เว็บ (ไม่ใช่เปิดไฟล์ตรงๆ)';
   }
 }
+
+// ---------- หลายภาพ: คัดกรองหลายภาพต่อกัน สรุปเป็นตาราง ส่งออก CSV และเทียบกับเฉลยได้ ----------
+const MAX_BATCH = 1000;      // ภาพสูงสุดต่อรอบ
+const BATCH_DETAIL = 100;    // เก็บภาพที่โมเดลเห็น (ใช้วาด heatmap) ไว้กี่ภาพแรก ที่เหลือเก็บเฉพาะผล เพื่อประหยัดหน่วยความจำ
+const ST = {
+  refer:   { label: 'ควรพบจักษุแพทย์',     color: '#e0954a', rank: 5 },
+  unknown: { label: 'ประเมินไม่ได้',         color: '#a9b8c6', rank: 4 },
+  watch:   { label: 'เฝ้าระวัง',             color: '#c9b45a', rank: 3 },
+  invalid: { label: 'ไม่ใช่ภาพจอประสาทตา',  color: '#5d6d67', rank: 2 },
+  error:   { label: 'เปิดไฟล์ไม่ได้',        color: '#d9614a', rank: 1 },
+  normal:  { label: 'ไม่พบสัญญาณชัดเจน',    color: '#7bc9a0', rank: 0 },
+};
+const ST_ORDER = ['refer', 'unknown', 'watch', 'normal', 'invalid', 'error'];
+let batchFiles = [];          // ไฟล์ที่เลือกไว้ รอวิเคราะห์
+let batchRun = null;          // ผลรอบล่าสุด
+let batchStop = false, batchSort = 'risk', batchOnlyFlagged = false;
+
+const bkey = h => h.error ? 'error' : statusOf(h).key;
+const pReferOf = h => h.error ? 0 : h.probs[2] + h.probs[3] + h.probs[4];
+const assessed = h => !h.error && h.a.isFundus && h.a.assessable;
+const keyOf = name => String(name).split(/[\\/]/).pop().replace(/\.[^.]+$/, '').trim().toLowerCase();
+const isImageFile = f => f.type ? /^image\/(jpeg|png|webp|bmp|gif)$/i.test(f.type) : /\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name);
+const gradeText = g => g === 0 ? 'ปกติ' : 'ระยะ ' + g;
+
+function addBatchFiles(list){
+  const all = [...list].filter(f => f.size > 0 && !/^\./.test(f.name));
+  const imgs = all.filter(isImageFile).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const room = MAX_BATCH - batchFiles.length;
+  batchFiles.push(...imgs.slice(0, room));
+  const skipped = all.length - imgs.length, over = Math.max(0, imgs.length - room);
+  const note = [skipped ? `ข้าม ${skipped} ไฟล์ที่ไม่ใช่ภาพ JPG หรือ PNG` : '', over ? `เลือกได้สูงสุด ${MAX_BATCH.toLocaleString()} ภาพต่อรอบ จึงไม่ได้เพิ่มอีก ${over} ภาพ` : ''].filter(Boolean).join(' · ');
+  $('batchPickNote').textContent = note;
+  $('batchPickNote').classList.toggle('hidden', !note);
+  renderBatchPick();
+  if (batchFiles.length) setStep(1);
+  updateAnalyzeBtn();
+}
+
+function renderBatchPick(){
+  const n = batchFiles.length, box = $('batchThumbs');
+  $('batchPick').classList.toggle('hidden', !n);
+  $('batchCount').textContent = `เลือกแล้ว ${n.toLocaleString()} ภาพ`;
+  box.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
+  box.textContent = '';
+  const show = batchFiles.slice(0, n > 12 ? 11 : 12);
+  for (const f of show) {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(f);
+    img.alt = '';
+    box.appendChild(img);
+  }
+  if (n > show.length) {
+    const d = document.createElement('div');
+    d.className = 'more';
+    d.textContent = '+' + (n - show.length).toLocaleString();
+    box.appendChild(d);
+  }
+}
+
+/** ไฟล์จากการลากวาง รวมไฟล์ในโฟลเดอร์ย่อย (ต้องอ่านรายการตอนเกิด event ทันที) */
+async function filesFromDrop(dt){
+  const entries = dt.items ? [...dt.items].map(it => it.webkitGetAsEntry ? it.webkitGetAsEntry() : null).filter(Boolean) : [];
+  if (!entries.length) return [...(dt.files || [])];
+  const out = [];
+  async function walk(entry){
+    if (out.length >= MAX_BATCH * 2) return;
+    if (entry.isFile) {
+      out.push(await new Promise((res, rej) => entry.file(res, rej)));
+    } else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      for (;;) {
+        const list = await new Promise((res, rej) => reader.readEntries(res, rej));
+        if (!list.length) break;
+        for (const e of list) await walk(e);
+      }
+    }
+  }
+  for (const e of entries) { try { await walk(e); } catch (err) { console.warn(err); } }
+  return out;
+}
+
+const batchInput = $('batchInput'), folderInput = $('folderInput');
+$('batchDrop').addEventListener('click', () => batchInput.click());
+batchInput.addEventListener('change', e => { addBatchFiles(e.target.files || []); batchInput.value = ''; });
+if ('webkitdirectory' in folderInput && !matchMedia('(pointer: coarse)').matches) {
+  $('folderBtn').classList.remove('hidden');
+  $('folderBtn').addEventListener('click', () => folderInput.click());
+  folderInput.addEventListener('change', e => { addBatchFiles(e.target.files || []); folderInput.value = ''; });
+}
+['dragover', 'dragleave', 'drop'].forEach(evt => {
+  $('batchDrop').addEventListener(evt, e => {
+    e.preventDefault();
+    $('batchDrop').classList.toggle('drag', evt === 'dragover');
+    if (evt === 'drop') filesFromDrop(e.dataTransfer).then(addBatchFiles);
+  });
+});
+$('batchClear').addEventListener('click', () => {
+  batchFiles = [];
+  $('batchPickNote').classList.add('hidden');
+  renderBatchPick();
+  updateAnalyzeBtn();
+});
+$('batchStopBtn').addEventListener('click', () => { batchStop = true; $('batchStopBtn').disabled = true; });
+
+/** ภาพเล็กสำหรับตาราง ทำจากภาพที่โมเดลเห็น ไม่ต้องเก็บภาพเต็ม */
+function makeThumb(rgb, size){
+  if (!rgb) return '';
+  const t = document.createElement('canvas');
+  t.width = t.height = 72;
+  t.getContext('2d').drawImage(toCanvas(rgb, size), 0, 0, 72, 72);
+  return t.toDataURL('image/jpeg', 0.8);
+}
+
+async function runBatch(){
+  if (batchRun) batchRun.entries.forEach(h => URL.revokeObjectURL(h.url));   // ผลรอบก่อนไม่ใช้แล้ว
+  const files = batchFiles;
+  batchFiles = [];
+  renderBatchPick();
+  $('batchPickNote').classList.add('hidden');
+  const run = { entries: [], started: new Date(), finished: null, total: files.length, stopped: false,
+                truth: batchRun ? batchRun.truth : null, truthName: batchRun ? batchRun.truthName : '' };
+  batchRun = run;
+  batchStop = false;
+  activeId = null;
+  resultCard.classList.add('hidden');
+  $('pairCard').classList.add('hidden');
+  guideCard.classList.add('hidden');
+  guideToggle.classList.remove('hidden');
+  $('batchCard').classList.remove('hidden');
+  $('batchProgress').classList.remove('hidden');
+  $('batchTrack').classList.remove('hidden');
+  $('batchStopBtn').disabled = false;
+  $('batchFill').style.width = '0%';
+  const t0 = performance.now();
+  try {
+    for (let i = 0; i < files.length; i++) {
+      if (batchStop) { run.stopped = true; break; }
+      const file = files[i], url = URL.createObjectURL(file);
+      let h;
+      try {
+        h = await analyzeFile(file, url, { batchIdx: i, inBatch: true }, { skipHistory: true });
+        h.thumb = makeThumb(h.input, h.size);
+        if (i >= BATCH_DETAIL) delete h.input;
+      } catch (err) {
+        console.warn(file.name, err);
+        h = { id: nextId++, url, name: file.name, time: new Date(), batchIdx: i, inBatch: true, error: (err && err.message) || String(err) };
+      }
+      run.entries.push(h);
+      const done = i + 1, left = (files.length - done) * (performance.now() - t0) / done / 1000;
+      analyzeBtn.textContent = `กำลังวิเคราะห์ ${done.toLocaleString()} / ${files.length.toLocaleString()}`;
+      $('batchFill').style.width = (done / files.length * 100) + '%';
+      $('batchProgressText').textContent = done < files.length ? `เหลือประมาณ ${left < 60 ? Math.ceil(left) + ' วินาที' : Math.ceil(left / 60) + ' นาที'}` : 'เสร็จแล้ว';
+      if (done % 10 === 0 || done === files.length || done === 1) renderBatch();
+    }
+  } finally {
+    run.finished = new Date();
+    $('batchProgress').classList.add('hidden');
+    $('batchTrack').classList.add('hidden');
+    renderBatch();
+    setStep(3);
+  }
+}
+
+function countStatus(entries){
+  const c = {};
+  ST_ORDER.forEach(k => { c[k] = 0; });
+  entries.forEach(h => { c[bkey(h)]++; });
+  return c;
+}
+
+function sortedBatch(run, how){
+  const es = run.entries.slice();
+  if (how === 'risk') es.sort((a, b) => (ST[bkey(b)].rank - ST[bkey(a)].rank) || (pReferOf(b) - pReferOf(a)) || (a.batchIdx - b.batchIdx));
+  else es.sort((a, b) => a.batchIdx - b.batchIdx);
+  return es;
+}
+
+function truthOf(run, h){ return run.truth ? run.truth.get(keyOf(h.name)) : undefined; }
+
+function renderBatch(){
+  const run = batchRun;
+  if (!run) return;
+  const es = run.entries, n = es.length, c = countStatus(es);
+  const total = run.total.toLocaleString();
+  $('batchTitle').textContent = `สรุปผล ${n.toLocaleString()} ภาพ` + (run.stopped ? ` (หยุดก่อนครบ ${total} ภาพ)` : (run.finished ? '' : ` จาก ${total} ภาพ`));
+  $('batchTime').textContent = run.started.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+  const flagged = c.refer + c.unknown;
+  $('batchLead').innerHTML = n ? `ควรให้แพทย์ดู <b>${flagged.toLocaleString()} ภาพ (${Math.round(flagged / n * 100)}%)</b> คือ ควรพบจักษุแพทย์ ${c.refer.toLocaleString()} และประเมินไม่ได้ ${c.unknown.toLocaleString()}` : '';
+  $('batchBar').innerHTML = ST_ORDER.filter(k => c[k]).map(k =>
+    `<span style="width:${c[k] / n * 100}%;background:${ST[k].color}" title="${ST[k].label} ${c[k]}"></span>`).join('');
+  $('batchLegend').innerHTML = ST_ORDER.filter(k => c[k]).map(k =>
+    `<span><i style="background:${ST[k].color}"></i>${ST[k].label} <b>${c[k].toLocaleString()}</b></span>`).join('');
+  renderBatchTable();
+  renderBatchEval();
+  const timed = es.filter(h => h.timings);
+  const avg = timed.reduce((s, h) => s + h.timings.wall, 0) / Math.max(1, timed.length);
+  $('batchNote').textContent = [
+    timed.length ? `เฉลี่ย ${fmtSec(avg)} วินาทีต่อภาพ ประมวลผลในเครื่องนี้ทั้งหมด ไม่มีภาพถูกส่งออกไป` : '',
+    n > BATCH_DETAIL ? `ภาพลำดับที่ ${BATCH_DETAIL + 1} ขึ้นไปเก็บเฉพาะผล ไม่มี heatmap เพื่อประหยัดหน่วยความจำ` : '',
+    'แต่ละแถวคือ 1 ภาพ ถ้ามีภาพ 2 ตาของคนเดียวกัน ให้ดูทั้ง 2 แถว',
+  ].filter(Boolean).join(' · ');
+}
+
+function renderBatchTable(){
+  const run = batchRun;
+  let es = sortedBatch(run, batchSort);
+  if (batchOnlyFlagged) es = es.filter(h => ['refer', 'unknown'].includes(bkey(h)));
+  const hasTruth = !!run.truth;
+  const head = `<tr><th class="num">#</th><th></th><th>ไฟล์</th><th>ผลของโมเดล</th><th>สรุป</th><th class="num">ระยะ 2–4</th>${hasTruth ? '<th>เฉลย</th>' : ''}</tr>`;
+  const rows = es.map(h => {
+    const k = bkey(h);
+    const grade = assessed(h) ? `${CLASSES[h.topIdx].short} · ${Math.round(h.probs[h.topIdx] * 100)}%` : '<span class="muted">—</span>';
+    let tcell = '';
+    if (hasTruth) {
+      const t = truthOf(run, h);
+      if (t === undefined) tcell = '<td class="muted">—</td>';
+      else if (!assessed(h)) tcell = `<td>${gradeText(t)}</td>`;
+      else tcell = `<td class="${t === h.topIdx ? 'tf-ok' : 'tf-bad'}">${gradeText(t)} ${t === h.topIdx ? '✓' : '✗'}</td>`;
+    }
+    return `<tr class="row ${h.id === activeId ? 'active' : ''}" data-id="${h.id}">
+      <td class="num">${h.batchIdx + 1}</td>
+      <td>${h.thumb ? `<img src="${h.thumb}" alt="">` : ''}</td>
+      <td class="fname" title="${escHtml(h.name)}">${escHtml(h.name)}</td>
+      <td>${grade}</td>
+      <td><span class="st-dot" style="background:${ST[k].color}"></span>${ST[k].label}</td>
+      <td class="num">${h.error ? '' : Math.round(pReferOf(h) * 100) + '%'}</td>${tcell}</tr>`;
+  }).join('');
+  $('batchTable').innerHTML = head + (rows || `<tr><td colspan="7" class="muted">ไม่มีภาพที่ตรงเงื่อนไข</td></tr>`);
+}
+
+$('batchTable').addEventListener('click', e => {
+  const tr = e.target.closest('tr.row');
+  if (!tr || !batchRun) return;
+  const h = batchRun.entries.find(x => x.id === Number(tr.dataset.id));
+  if (!h) return;
+  if (h.error) { alert('เปิดไฟล์นี้ไม่ได้: ' + h.error); return; }
+  showEntry(h);
+  $('batchTable').querySelectorAll('tr.active').forEach(r => r.classList.remove('active'));
+  tr.classList.add('active');
+  resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('batchSort').addEventListener('change', e => { batchSort = e.target.value; renderBatchTable(); });
+$('batchOnlyFlagged').addEventListener('change', e => { batchOnlyFlagged = e.target.checked; renderBatchTable(); });
+
+// ----- เทียบกับเฉลย -----
+/** อ่าน CSV เฉลย: คอลัมน์ชื่อไฟล์ (file, filename, image, id_code, ...) และระยะ 0-4 (grade, diagnosis, label, ...) */
+function parseTruth(text){
+  const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) return new Map();
+  const delim = lines[0].includes('\t') ? '\t' : (lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',');
+  const rows = lines.map(l => l.split(delim).map(x => x.trim().replace(/^"(.*)"$/, '$1').trim()));
+  const head = rows[0].map(x => x.toLowerCase());
+  let nameCol = head.findIndex(x => ['file', 'filename', 'file_name', 'image', 'image_id', 'id_code', 'id', 'name', 'ชื่อไฟล์', 'ไฟล์', 'ภาพ'].includes(x));
+  let gradeCol = head.findIndex(x => ['grade', 'diagnosis', 'label', 'level', 'truth', 'true', 'dr_grade', 'ระยะ', 'เฉลย'].includes(x));
+  let start = 1;
+  if (nameCol < 0 || gradeCol < 0) {
+    nameCol = 0; gradeCol = 1;
+    start = /^\d$/.test(rows[0][1] || '') ? 0 : 1;   // ไม่มีหัวตาราง ถ้าคอลัมน์ที่ 2 ของแถวแรกเป็นตัวเลข
+  }
+  const map = new Map();
+  for (const r of rows.slice(start)) {
+    const g = Number(r[gradeCol]);
+    if (!r[nameCol] || !Number.isInteger(g) || g < 0 || g > 4) continue;
+    map.set(keyOf(r[nameCol]), g);
+  }
+  return map;
+}
+
+function qwkOf(cm){
+  const K = cm.length, rowS = Array(K).fill(0), colS = Array(K).fill(0);
+  let N = 0;
+  cm.forEach((r, i) => r.forEach((v, j) => { N += v; rowS[i] += v; colS[j] += v; }));
+  if (!N) return NaN;
+  let num = 0, den = 0;
+  for (let i = 0; i < K; i++) for (let j = 0; j < K; j++) {
+    const w = (i - j) * (i - j) / ((K - 1) * (K - 1));
+    num += w * cm[i][j];
+    den += w * rowS[i] * colS[j] / N;
+  }
+  return den ? 1 - num / den : 1;
+}
+
+function evalBatch(run){
+  const cm = CLASSES.map(() => CLASSES.map(() => 0));
+  const m = { cm, n: 0, noTruth: 0, notAssessed: 0, notAssessedRefer: 0, tp: 0, fn: 0, tn: 0, fp: 0 };
+  for (const h of run.entries) {
+    const t = truthOf(run, h);
+    if (t === undefined) { m.noTruth++; continue; }
+    if (!assessed(h)) { m.notAssessed++; if (t >= 2) m.notAssessedRefer++; continue; }
+    m.n++;
+    cm[t][h.topIdx]++;
+    const ref = bkey(h) === 'refer';
+    if (t >= 2) { if (ref) m.tp++; else m.fn++; } else { if (ref) m.fp++; else m.tn++; }
+  }
+  m.acc = m.n ? cm.reduce((s, r, i) => s + r[i], 0) / m.n : NaN;
+  m.qwk = qwkOf(cm);
+  return m;
+}
+
+const pctOf = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '—';
+
+function renderBatchEval(){
+  const run = batchRun, box = $('batchEval');
+  if (!run || !run.truth) { box.innerHTML = ''; return; }
+  const m = evalBatch(run);
+  const src = run.truthName ? ` (${escHtml(run.truthName)})` : '';
+  if (!m.n) {
+    box.innerHTML = `<div class="section-title">เทียบกับเฉลย${src}</div><p class="pair-help">ยังไม่มีภาพที่ตรงกับชื่อในไฟล์เฉลยและประเมินได้ (ไม่พบชื่อ ${m.noTruth} ภาพ, ประเมินไม่ได้ ${m.notAssessed} ภาพ) ไฟล์เฉลยต้องมีคอลัมน์ชื่อไฟล์และคอลัมน์ระยะ 0–4 เช่น id_code,diagnosis</p>`;
+    return;
+  }
+  const cmHtml = '<table class="cm"><tr><th>เฉลย \\ ทาย</th>' + CLASSES.map(c => `<th>${c.short.replace('ระยะ ', '')}</th>`).join('') + '</tr>' +
+    m.cm.map((r, i) => `<tr><th>${CLASSES[i].short}</th>` + r.map((v, j) => `<td class="${i === j ? 'diag' : ''}">${v}</td>`).join('') + '</tr>').join('') + '</table>';
+  box.innerHTML = `
+    <div class="section-title">เทียบกับเฉลย ${m.n.toLocaleString()} ภาพ${src}</div>
+    <div class="stat-grid">
+      <div class="stat"><div class="v">${pctOf(m.acc * m.n, m.n)}</div><div class="k">ทายระยะถูกตรง (Accuracy)</div></div>
+      <div class="stat"><div class="v">${isNaN(m.qwk) ? '—' : m.qwk.toFixed(3)}</div><div class="k">Quadratic Weighted Kappa</div></div>
+      <div class="stat"><div class="v">${pctOf(m.tp, m.tp + m.fn)}</div><div class="k">ตรวจพบกลุ่มที่ควรส่งต่อ (${m.tp}/${m.tp + m.fn})</div></div>
+      <div class="stat"><div class="v">${pctOf(m.tn, m.tn + m.fp)}</div><div class="k">ไม่ส่งต่อเกินจำเป็น (${m.tn}/${m.tn + m.fp})</div></div>
+    </div>
+    <div class="section-title">Confusion matrix</div>
+    ${cmHtml}
+    <p class="cm-caption">แถว = ระยะตามเฉลย, คอลัมน์ = ระยะที่โมเดลตอบ · ส่งต่อ = ผลสรุป "ควรพบจักษุแพทย์" ที่เกณฑ์ ${(RISK.refer_threshold * 100).toFixed(0)}% ·
+      ไม่นับภาพที่ประเมินไม่ได้ ${m.notAssessed} ภาพ${m.notAssessedRefer ? ` (ในนี้เฉลยเป็นระยะ 2–4 ${m.notAssessedRefer} ภาพ ซึ่งระบบแนะนำให้แพทย์ตรวจอยู่แล้ว)` : ''} · ไม่พบชื่อในเฉลย ${m.noTruth} ภาพ</p>`;
+}
+
+$('truthBtn').addEventListener('click', () => $('truthInput').click());
+$('truthInput').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f || !batchRun) return;
+  const map = parseTruth(await f.text());
+  if (!map.size) { alert('อ่านไฟล์เฉลยไม่ได้ ต้องเป็น CSV ที่มีคอลัมน์ชื่อไฟล์และคอลัมน์ระยะ 0–4 เช่น id_code,diagnosis'); return; }
+  batchRun.truth = map;
+  batchRun.truthName = f.name;
+  renderBatch();
+  $('batchEval').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+// ----- ส่งออก -----
+function stampOf(t){
+  const pad = v => String(v).padStart(2, '0');
+  return `${t.getFullYear()}${pad(t.getMonth() + 1)}${pad(t.getDate())}-${pad(t.getHours())}${pad(t.getMinutes())}`;
+}
+
+function batchCsv(run){
+  const cell = v => { const x = String(v == null ? '' : v); return /[",\r\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+  const head = ['no', 'file', 'summary', 'pred_grade', 'confidence_pct', 'p_refer_pct', 'assessable', 'reason', 'p0', 'p1', 'p2', 'p3', 'p4', 'truth', 'seconds'];
+  const rows = run.entries.map(h => {
+    const t = truthOf(run, h);
+    if (h.error) return [h.batchIdx + 1, h.name, ST.error.label, '', '', '', 'no', h.error, '', '', '', '', '', t === undefined ? '' : t, ''];
+    const ok = assessed(h);
+    return [h.batchIdx + 1, h.name, ST[bkey(h)].label, ok ? h.topIdx : '', ok ? (h.probs[h.topIdx] * 100).toFixed(1) : '',
+      (pReferOf(h) * 100).toFixed(1), ok ? 'yes' : 'no', ok ? '' : h.a.reasons.join(' / '),
+      ...h.probs.map(p => p.toFixed(4)), t === undefined ? '' : t, h.timings ? (h.timings.wall / 1000).toFixed(2) : ''];
+  });
+  return '﻿' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
+}
+
+$('csvBtn').addEventListener('click', () => {
+  if (!batchRun || !batchRun.entries.length) return;
+  const blob = new Blob([batchCsv(batchRun)], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `DR-Scan-batch-${stampOf(batchRun.started)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+
+function buildBatchReport(run){
+  const es = sortedBatch(run, 'risk'), c = countStatus(run.entries), hasTruth = !!run.truth;
+  const when = run.started.toLocaleString('th-TH', { dateStyle: 'long', timeStyle: 'short' });
+  let evalLine = '';
+  if (hasTruth) {
+    const m = evalBatch(run);
+    if (m.n) evalLine = `<div class="rp-stats"><b>เทียบกับเฉลย ${m.n} ภาพ:</b><span>Accuracy ${pctOf(m.acc * m.n, m.n)}</span><span>QWK ${m.qwk.toFixed(3)}</span>
+      <span>ตรวจพบกลุ่มที่ควรส่งต่อ ${m.tp}/${m.tp + m.fn} (${pctOf(m.tp, m.tp + m.fn)})</span><span>ไม่ส่งต่อเกินจำเป็น ${m.tn}/${m.tn + m.fp} (${pctOf(m.tn, m.tn + m.fp)})</span>
+      <span>ไม่นับภาพที่ประเมินไม่ได้ ${m.notAssessed} ภาพ</span></div>`;
+  }
+  const rows = es.map(h => {
+    const t = truthOf(run, h);
+    return `<tr><td>${h.batchIdx + 1}</td><td>${escHtml(h.name)}</td>
+      <td>${assessed(h) ? `${CLASSES[h.topIdx].short} ${Math.round(h.probs[h.topIdx] * 100)}%` : '—'}</td>
+      <td>${ST[bkey(h)].label}</td><td>${h.error ? '' : Math.round(pReferOf(h) * 100) + '%'}</td>
+      ${hasTruth ? `<td>${t === undefined ? '—' : gradeText(t)}</td>` : ''}</tr>`;
+  }).join('');
+  $('printArea').innerHTML = `
+    <div class="rp-head"><h1>DR Scan · สรุปผลคัดกรองหลายภาพ</h1><div>${when}<br>${location.host}${location.pathname}</div></div>
+    <div class="rp-overall"><b>${run.entries.length.toLocaleString()} ภาพ · ควรให้แพทย์ดู ${(c.refer + c.unknown).toLocaleString()} ภาพ</b>
+      <div>${ST_ORDER.filter(k => c[k]).map(k => `${ST[k].label} ${c[k].toLocaleString()}`).join(' · ')}</div></div>
+    ${evalLine}
+    <table class="rp-table"><tr><th>#</th><th>ไฟล์</th><th>ผลของโมเดล</th><th>สรุป</th><th>ระยะ 2–4</th>${hasTruth ? '<th>เฉลย</th>' : ''}</tr>${rows}</table>
+    <div class="rp-foot">ผลจากต้นแบบเพื่อการศึกษา ไม่ใช่การวินิจฉัยทางการแพทย์ · ภาพที่ "ประเมินไม่ได้" ควรให้แพทย์ตรวจ ·
+      เกณฑ์ส่งต่อ: โอกาสรวมระยะ 2–4 ≥ ${(RISK.refer_threshold * 100).toFixed(0)}% · ประมวลผลในเครื่องของผู้ใช้ ไม่มีการส่งภาพไปเซิร์ฟเวอร์</div>`;
+}
+
+$('batchPrintBtn').addEventListener('click', () => {
+  if (!batchRun || !batchRun.entries.length) return;
+  buildBatchReport(batchRun);
+  const oldTitle = document.title;
+  document.title = `DR-Scan-batch-${stampOf(batchRun.started)}`;
+  window.addEventListener('afterprint', () => { document.title = oldTitle; }, { once: true });
+  window.print();
+});
 
 // ---------- ภาพตัวอย่าง (samples/samples.json) ----------
 let samples = [];
