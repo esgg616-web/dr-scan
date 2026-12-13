@@ -10,7 +10,7 @@ const MODEL_VERSION = 'v2';
 const SHELL_CACHE = 'drscan-shell';
 const HEAVY_CACHE = 'drscan-heavy-' + MODEL_VERSION;
 
-const SHELL = ['./', './index.html', './core.js', './engine.js', './worker.js', './model_config.json', './manifest.webmanifest',
+const SHELL = ['./', './index.html', './core.js', './engine.js', './worker.js', './model_config.json', './risk_config.json', './manifest.webmanifest',
                './icons/icon-192.png', './icons/icon-512.png'];
 const HEAVY = ['./model.onnx', './ort/ort.wasm.min.js', './ort/ort-wasm-simd-threaded.mjs',
                './ort/ort-wasm-simd-threaded.wasm'];
