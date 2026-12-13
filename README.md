@@ -1,5 +1,7 @@
 # DR Scan
 
+[![test](https://github.com/esgg616-web/dr-scan/actions/workflows/test.yml/badge.svg)](https://github.com/esgg616-web/dr-scan/actions/workflows/test.yml)
+
 ต้นแบบระบบคัดกรองภาวะเบาหวานขึ้นตา (Diabetic Retinopathy) จากภาพถ่ายจอประสาทตา (fundus image) จัดทำเพื่อการศึกษา
 
 เว็บ: https://esgg616-web.github.io/dr-scan/
@@ -39,6 +41,7 @@
 | `sw.js`, `manifest.webmanifest`, `icons/` | ใช้งานออฟไลน์และติดตั้งเป็นแอป |
 | `samples/` | ภาพตัวอย่างให้กดลอง (ดู `samples/README.md`) |
 | `training/` | สคริปต์เทรน วัดผล เลือกเกณฑ์ และแปลงโมเดล (ดู `training/README.md`) |
+| `tests/`, `.github/workflows/test.yml` | ตรวจอัตโนมัติทุกครั้งที่อัปโหลด: การย่อภาพของเว็บตรงกับ PIL ทุกพิกเซล, model.onnx มี heatmap และขนาดตรงกับ `model_config.json`, ไฟล์ตั้งค่าและภาพตัวอย่างถูกต้อง |
 
 เมื่อเปลี่ยน `model.onnx` ให้เพิ่มเลข `MODEL_VERSION` ใน `sw.js` ด้วย เครื่องที่เคยเปิดเว็บจะได้โหลดโมเดลใหม่
 
