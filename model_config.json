@@ -1,1 +1,1 @@
-{"img_size": 320}
+{"img_size": 320, "arch": "EfficientNet-B0", "params": 3992945, "trained_on": "APTOS 2019 (train 2,929 / val 733)"}

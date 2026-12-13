@@ -136,6 +136,7 @@
   .scanline.on{
     animation:sweep 1.6s ease-in-out;
   }
+  .scanline.on.loop{ animation-iteration-count:infinite; }
   @keyframes sweep{
     0%{ top:0; opacity:0; }
     8%{ opacity:1; }
@@ -352,6 +353,28 @@
   .ghost-btn:hover{ border-color:var(--teal); background:var(--panel-alt); }
   .pill{ font-size:0.75rem; color:var(--mint); border:1px solid rgba(123,201,160,0.35); border-radius:999px; padding:4px 10px; }
 
+  /* ---------- เวลาและเบื้องหลัง ---------- */
+  .timing{ font-family:'Space Grotesk', 'IBM Plex Sans Thai', sans-serif; font-size:0.75rem; color:var(--muted); margin:-10px 0 16px; }
+  .timing b{ color:var(--mint); font-weight:600; }
+  details.behind{ margin-top:18px; border:1px solid var(--hairline); border-radius:8px; background:var(--panel-alt); }
+  details.behind summary{ cursor:pointer; list-style:none; padding:10px 14px; font-size:0.85rem; font-weight:600; display:flex; justify-content:space-between; }
+  details.behind summary::-webkit-details-marker{ display:none; }
+  details.behind summary::after{ content:'＋'; color:var(--teal); }
+  details.behind[open] summary::after{ content:'－'; }
+  .pipeline{ list-style:none; margin:0; padding:0 14px 14px; display:grid; gap:12px; }
+  .pipeline li{ border-left:2px solid var(--teal-dim); padding-left:12px; }
+  .pipeline .ph{ display:flex; justify-content:space-between; gap:8px; font-size:0.82rem; }
+  .pipeline .ph b{ font-weight:600; }
+  .pipeline .ms{ font-family:'Space Grotesk', sans-serif; color:var(--muted); font-size:0.75rem; white-space:nowrap; }
+  .pipeline p{ margin:4px 0 0; font-size:0.78rem; color:var(--muted); line-height:1.55; }
+  .pipeline .kv{ display:grid; grid-template-columns:1fr auto; gap:2px 12px; margin-top:6px; font-size:0.76rem; color:var(--muted); }
+  .pipeline .kv span:nth-child(even){ font-family:'Space Grotesk', sans-serif; color:var(--text); text-align:right; }
+  .pipeline .kv .bad{ color:var(--coral) !important; }
+  .model-view{ display:flex; gap:12px; align-items:flex-start; margin-top:8px; }
+  .model-view canvas{ width:120px; height:120px; border-radius:6px; border:1px solid var(--hairline); image-rendering:auto; flex:none; }
+  .logits{ font-family:'Space Grotesk', sans-serif; font-size:0.74rem; color:var(--text); word-break:break-word; }
+  .behind-foot{ padding:0 14px 12px; font-size:0.74rem; color:var(--muted); }
+
   /* มือถือ: ค่าที่วัดได้ของแต่ละด่านลงไปอยู่ใต้ชื่อด่าน จะได้ไม่บีบชื่อ */
   @media (max-width: 520px){
     .qc-row{ grid-template-columns:20px 1fr; }
@@ -429,6 +452,7 @@
           <div class="conf num" id="resultConf">—</div>
         </div>
         <div class="result-sub" id="resultSub">ความเชื่อมั่นของการทำนาย</div>
+        <div class="timing" id="timingLine"></div>
 
         <div id="scaleBox"></div>
         <div id="verdictBox"></div>
@@ -438,6 +462,11 @@
 
         <div class="section-title">ตรวจคุณภาพภาพ</div>
         <div id="qcList"></div>
+
+        <details class="behind" id="behindBox">
+          <summary>เบื้องหลังการทำงานของภาพนี้</summary>
+          <div id="behindBody"></div>
+        </details>
 
         <div class="note" style="margin-top:16px"><b>หมายเหตุ:</b> ผลลัพธ์จากโมเดลที่เทรนด้วย APTOS 2019 เป็นระบบคัดกรองเบื้องต้นเพื่อการศึกษา ไม่ใช่การวินิจฉัยทางการแพทย์ หากมีความกังวลเกี่ยวกับสุขภาพตา ควรพบจักษุแพทย์</div>
       </div>
@@ -453,7 +482,6 @@
 
 </div>
 
-<script src="ort/ort.wasm.min.js"></script>
 <script src="core.js"></script>
 <script>
 const CLASSES = [
@@ -493,8 +521,6 @@ const MODEL_STATS = {
   ],
 };
 
-const MODEL_URL = 'model.onnx';
-const MODEL_CFG_URL = 'model_config.json';
 const MAX_PIXELS = 12e6; // กันรูปใหญ่เกินจนมือถือหน่วยความจำไม่พอ
 const MAX_HISTORY = 12;  // เก็บผลย้อนหลังในหน่วยความจำได้กี่ภาพ
 
@@ -509,8 +535,7 @@ const historyEl = $('history'), historyEmpty = $('historyEmpty');
 const step1 = $('step1'), step2 = $('step2'), step3 = $('step3');
 
 let currentFile = null, currentUrl = null;
-let session = null;
-let imgSize = 320;
+let modelReady = false;
 let history = [];      // [{id, url, topIdx, probs, a}] ใหม่สุดอยู่หน้า
 let activeId = null, nextId = 1;
 
@@ -611,7 +636,7 @@ function loadImage(file){
   currentUrl = URL.createObjectURL(file);
   previewImg.src = currentUrl;
   previewBox.classList.remove('hidden');
-  analyzeBtn.disabled = !session;
+  analyzeBtn.disabled = !modelReady;
   resultCard.classList.add('hidden');
   activeId = null;
   renderHistory();
@@ -619,30 +644,35 @@ function loadImage(file){
 }
 
 // ---------- วิเคราะห์ ----------
+const fmtSec = ms => (ms / 1000).toFixed(ms < 10000 ? 2 : 1);
+
 analyzeBtn.addEventListener('click', async () => {
-  if (!currentFile || !session) return;
+  if (!currentFile || !modelReady) return;
   analyzeBtn.disabled = true;
+  analyzeBtn.textContent = 'กำลังวิเคราะห์…';
   setStep(2);
-  scanline.classList.remove('on'); void scanline.offsetWidth; scanline.classList.add('on');
-  await new Promise(r => setTimeout(r, 60)); // ให้ UI วาดแอนิเมชันก่อนเริ่มคำนวณหนัก
+  scanline.classList.remove('on', 'loop'); void scanline.offsetWidth; scanline.classList.add('on', 'loop');
+  await new Promise(r => setTimeout(r, 60)); // ให้ UI วาดแอนิเมชันก่อนเริ่ม
 
   try {
+    const t0 = performance.now();
     const { data, w, h } = await readPixels(currentFile);
-    const x = DRCore.preprocess(data, w, h, imgSize);
-    const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', x, [1, 3, imgSize, imgSize]) });
-    const probs = DRCore.softmax(out[session.outputNames[0]].data);
-    const q = DRCore.measureQuality(data, w, h);
-    const f = DRCore.checkFundus(data, w, h);
-    const a = DRCore.assess(q, probs, f);
-    const entry = { id: nextId++, url: currentUrl, topIdx: probs.indexOf(Math.max(...probs)), probs, a };
+    const tRead = performance.now() - t0;
+    const r = await Engine.analyze(data, w, h);   // งานหนักทำใน Web Worker หน้าเว็บไม่ค้าง
+    r.timings.read = tRead;
+    r.timings.wall = performance.now() - t0;
+    const entry = Object.assign({ id: nextId++, url: currentUrl, name: currentFile.name || '' }, r);
     addToHistory(entry);
     currentFile = null;            // ภาพนี้วิเคราะห์แล้ว ต้องเลือกภาพใหม่ก่อนกดอีกครั้ง
     showEntry(entry);
   } catch (err) {
     console.error(err);
     setStep(1);
-    alert('วิเคราะห์ไม่สำเร็จ ลองรูปอื่น หรือรีเฟรชหน้าแล้วลองใหม่');
+    alert('วิเคราะห์ไม่สำเร็จ: ' + ((err && err.message) || err) + '\nลองรูปอื่น หรือรีเฟรชหน้าแล้วลองใหม่');
     analyzeBtn.disabled = false;
+  } finally {
+    analyzeBtn.textContent = 'วิเคราะห์ภาพ';
+    scanline.classList.remove('loop', 'on');
   }
 });
 
@@ -685,7 +715,7 @@ historyEl.addEventListener('click', e => {
 function showEntry(h){
   activeId = h.id;
   renderHistory();
-  renderResult(h.topIdx, h.probs, h.a);
+  renderResult(h);
   guideCard.classList.add('hidden');
   guideToggle.classList.remove('hidden');
   setStep(3);
@@ -706,7 +736,8 @@ function renderScale(topIdx){
     : `<div class="verdict keep">ผลนี้ยังไม่ถึงเกณฑ์ส่งต่อ แต่ผู้ป่วยเบาหวานควรตรวจจอประสาทตาตามรอบอย่างน้อยปีละครั้ง</div>`;
 }
 
-function renderResult(topIdx, probs, a){
+function renderResult(h){
+  const { topIdx, probs, a } = h;
   resultCard.classList.remove('hidden');
   barList.classList.remove('hidden');
   barTitle.classList.remove('hidden');
@@ -755,23 +786,149 @@ function renderResult(topIdx, probs, a){
     barList.appendChild(row);
     requestAnimationFrame(() => { row.querySelector('.bar-fill').style.width = (probs[idx]*100) + '%'; });
   });
+  $('timingLine').innerHTML = h.timings
+    ? `วิเคราะห์เสร็จใน <b>${fmtSec(h.timings.wall)} วินาที</b> · ประมวลผลในเครื่องนี้ ภาพไม่ถูกส่งออกไป`
+    : '';
+  renderBehind(h);
   if (window.matchMedia('(max-width: 899px)').matches) resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// ---------- เบื้องหลังการทำงาน (ค่าจริงของภาพนี้) ----------
+function toCanvas(rgb, size){
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  for (let i = 0, j = 0; i < size * size; i++, j += 3) {
+    img.data[i * 4] = rgb[j]; img.data[i * 4 + 1] = rgb[j + 1]; img.data[i * 4 + 2] = rgb[j + 2]; img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
 
-// ---------- โหลดโมเดล ----------
+function renderBehind(h){
+  const body = $('behindBody');
+  if (!h.timings) { body.innerHTML = ''; return; }
+  const T = h.timings, CFG = DRCore.CFG, info = Engine.info();
+  const ms = v => v < 1 ? '<1 ms' : Math.round(v) + ' ms';
+  const row = (label, val, ok) => `<span>${label}</span><span class="${ok ? '' : 'bad'}">${val}${ok ? '' : ' ✗'}</span>`;
+  const f = h.f, q = h.q;
+  const params = info.params ? (info.params / 1e6).toFixed(1) + ' ล้าน' : 'ราว 4 ล้าน';
+  body.innerHTML = `
+    <ol class="pipeline">
+      <li><div class="ph"><b>1. อ่านภาพ</b><span class="ms">${ms(T.read)}</span></div>
+        <p>ภาพต้นฉบับ ${h.srcW.toLocaleString()}×${h.srcH.toLocaleString()} พิกเซล</p></li>
+      <li><div class="ph"><b>2. ด่านที่ 1: เป็นภาพจอประสาทตาหรือไม่</b><span class="ms">${ms(T.fundus)}</span></div>
+        <div class="kv">
+          ${row('มุมภาพมืด (เกณฑ์ ≥ ' + CFG.FUNDUS_CORNER_DARK * 100 + '%)', Math.round(f.cornerDark * 100) + '%', f.cornerDark >= CFG.FUNDUS_CORNER_DARK)}
+          ${row('สีแดง/เขียว (≥ ' + CFG.FUNDUS_R_OVER_G + ')', f.rOverG.toFixed(2), f.rOverG >= CFG.FUNDUS_R_OVER_G)}
+          ${row('สีแดง/น้ำเงิน (≥ ' + CFG.FUNDUS_R_OVER_B + ')', f.rOverB.toFixed(2), f.rOverB >= CFG.FUNDUS_R_OVER_B)}
+          ${row('พิกเซลสีขาว (≤ ' + CFG.FUNDUS_MAX_WHITE * 100 + '%)', Math.round(f.whiteFrac * 100) + '%', f.whiteFrac <= CFG.FUNDUS_MAX_WHITE)}
+        </div></li>
+      <li><div class="ph"><b>3. เตรียมภาพเข้าโมเดล</b><span class="ms">${ms(T.prepare)}</span></div>
+        <div class="model-view"><span id="modelInputSlot"></span>
+          <p style="margin:0">ย่อเป็น ${h.size}×${h.size} พิกเซลด้วยวิธีเดียวกับตอนเทรน (ตรงกับ Python ทุกพิกเซล) แล้วปรับค่าสีตามค่าเฉลี่ยของ ImageNet ภาพซ้ายคือสิ่งที่โมเดลเห็นจริง</p></div></li>
+      <li><div class="ph"><b>4. โมเดล EfficientNet-B0</b><span class="ms">${ms(T.model)}</span></div>
+        <p>พารามิเตอร์ ${params}ตัว · ไฟล์ ${info.model_mb || '—'} MB · ได้ค่าดิบ (logits) 5 ค่า แล้วแปลงด้วย softmax เป็นความน่าจะเป็น</p>
+        <div class="kv">
+          <span>logits</span><span class="logits">[${h.logits.map(v => v.toFixed(2)).join(', ')}]</span>
+          <span>ความน่าจะเป็นสูงสุด</span><span>${CLASSES[h.topIdx].short} ${(h.probs[h.topIdx] * 100).toFixed(1)}%</span>
+        </div></li>
+      <li><div class="ph"><b>5. ด่านที่ 2: คุณภาพภาพและความมั่นใจ</b><span class="ms">${ms(T.quality)}</span></div>
+        <div class="kv">
+          ${row('ความคมชัด (≥ ' + CFG.MIN_SHARPNESS + ')', q.sharpness.toFixed(1), q.sharpness >= CFG.MIN_SHARPNESS)}
+          ${row('คอนทราสต์ (≥ ' + CFG.MIN_CONTRAST + ')', q.contrast.toFixed(1), q.contrast >= CFG.MIN_CONTRAST)}
+          ${row('ความสว่าง (≥ ' + CFG.MIN_BRIGHTNESS + ')', q.brightness.toFixed(1), q.brightness >= CFG.MIN_BRIGHTNESS)}
+          ${row('ความมั่นใจ (≥ ' + CFG.MIN_CONFIDENCE * 100 + '%)', (Math.max(...h.probs) * 100).toFixed(0) + '%', Math.max(...h.probs) >= CFG.MIN_CONFIDENCE)}
+        </div></li>
+      <li><div class="ph"><b>รวมทั้งหมด</b><span class="ms">${ms(T.wall)}</span></div></li>
+    </ol>
+    <div class="behind-foot">ทุกขั้นทำในเบราว์เซอร์นี้${Engine.mode() === 'worker' ? ' (แยกไปทำงานเบื้องหลังด้วย Web Worker หน้าเว็บจึงไม่ค้าง)' : ''} ไม่มีการส่งภาพไปเซิร์ฟเวอร์</div>`;
+  const slot = $('modelInputSlot');
+  if (slot && h.input) slot.replaceWith(toCanvas(h.input, h.size));
+}
+
+
+// ---------- เครื่องวิเคราะห์: ทำงานใน Web Worker ถ้าได้ ถ้าไม่ได้ทำบนหน้าเว็บ ----------
+const Engine = (() => {
+  let worker = null, mode = null, info = {}, nextReq = 1;
+  const pending = new Map();
+
+  function loadScript(src){
+    return new Promise((ok, fail) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = () => fail(new Error('โหลด ' + src + ' ไม่ได้'));
+      document.head.appendChild(s);
+    });
+  }
+
+  function startWorker(onProgress){
+    return new Promise((resolve, reject) => {
+      let w;
+      try { w = new Worker('worker.js'); } catch (e) { reject(e); return; }
+      w.onmessage = e => {
+        const m = e.data;
+        if (m.type === 'progress') onProgress(m.got, m.total);
+        else if (m.type === 'ready') {
+          worker = w;
+          w.onerror = ev => {   // worker พังระหว่างใช้งาน
+            ev.preventDefault();
+            for (const p of pending.values()) p.reject(new Error('ตัววิเคราะห์หยุดทำงาน กรุณารีเฟรชหน้า'));
+            pending.clear();
+          };
+          resolve(m.info);
+        } else if (m.id == null) {          // โหลดโมเดลใน worker ไม่สำเร็จ
+          w.terminate(); reject(new Error(m.message));
+        } else {
+          const p = pending.get(m.id);
+          if (!p) return;
+          pending.delete(m.id);
+          m.type === 'result' ? p.resolve(m.r) : p.reject(new Error(m.message));
+        }
+      };
+      w.onerror = ev => { ev.preventDefault(); w.terminate(); reject(new Error(ev.message || 'เริ่ม worker ไม่ได้')); };
+      w.postMessage({ type: 'init' });
+    });
+  }
+
+  async function init(onProgress){
+    if (window.Worker) {
+      try { info = await startWorker(onProgress); mode = 'worker'; return info; }
+      catch (e) { console.warn('ใช้ Web Worker ไม่ได้ จะประมวลผลบนหน้าเว็บแทน', e); }
+    }
+    await loadScript('ort/ort.wasm.min.js');
+    await loadScript('engine.js');
+    info = await DREngine.init(location.href, onProgress);
+    mode = 'main';
+    return info;
+  }
+
+  function analyze(data, w, h){
+    if (mode === 'worker') {
+      const id = nextReq++;
+      return new Promise((resolve, reject) => {
+        pending.set(id, { resolve, reject });
+        worker.postMessage({ type: 'analyze', id, buf: data.buffer, w, h }, [data.buffer]);
+      });
+    }
+    return DREngine.analyze(data, w, h);
+  }
+
+  return { init, analyze, mode: () => mode, info: () => info };
+})();
+
 async function initModel(){
   try {
-    ort.env.wasm.numThreads = 1;
-    ort.env.wasm.proxy = false;
-    ort.env.wasm.wasmPaths = new URL('ort/', location.href).href;   // ใช้ URL เต็มกันสับสนเรื่อง path
-    try {
-      const cfg = await (await fetch(MODEL_CFG_URL)).json();
-      if (cfg.img_size) imgSize = cfg.img_size;
-    } catch(e) {}
-    const buf = await fetchWithProgress(MODEL_URL);
-    modelStatus.textContent = 'กำลังเตรียมโมเดล…';
-    session = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'] });
+    await Engine.init((got, total) => {
+      const mb = (got / 1048576).toFixed(1);
+      if (total && got <= total) {
+        loadFill.style.width = Math.min(100, got / total * 100) + '%';
+        modelStatus.textContent = `กำลังโหลดโมเดล ${mb} / ${(total / 1048576).toFixed(1)} MB (ครั้งแรกเท่านั้นที่นานหน่อย)`;
+      } else {
+        modelStatus.textContent = `กำลังโหลดโมเดล ${mb} MB…`;
+      }
+    });
+    modelReady = true;
     modelStatus.textContent = 'โมเดลพร้อมใช้งาน';
     loadTrack.classList.add('hidden');
     if (currentFile) analyzeBtn.disabled = false;
@@ -781,33 +938,6 @@ async function initModel(){
     modelStatus.textContent = 'โหลดโมเดลไม่สำเร็จ: ' + (err && err.message ? err.message : err) +
       ' — ตรวจว่ามีไฟล์ model.onnx และเปิดผ่านลิงก์เว็บ (ไม่ใช่เปิดไฟล์ตรงๆ)';
   }
-}
-
-// โหลดไฟล์พร้อมแสดงความคืบหน้า (ถ้าเบราว์เซอร์ไม่รองรับ stream ก็โหลดแบบปกติ)
-async function fetchWithProgress(url){
-  const resp = await fetch(url);
-  if (!resp.ok) throw new Error('โหลด model.onnx ไม่ได้ (HTTP ' + resp.status + ')');
-  const total = Number(resp.headers.get('Content-Length')) || 0;
-  if (!resp.body || !resp.body.getReader) return new Uint8Array(await resp.arrayBuffer());
-  const reader = resp.body.getReader();
-  const chunks = [];
-  let got = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value); got += value.length;
-    const mb = (got / 1048576).toFixed(1);
-    if (total && got <= total) {
-      loadFill.style.width = Math.min(100, got / total * 100) + '%';
-      modelStatus.textContent = `กำลังโหลดโมเดล ${mb} / ${(total / 1048576).toFixed(1)} MB (ครั้งแรกเท่านั้นที่นานหน่อย)`;
-    } else {
-      modelStatus.textContent = `กำลังโหลดโมเดล ${mb} MB…`;
-    }
-  }
-  const out = new Uint8Array(got);
-  let off = 0;
-  for (const c of chunks) { out.set(c, off); off += c.length; }
-  return out;
 }
 
 // ---------- เกี่ยวกับโมเดล ----------
