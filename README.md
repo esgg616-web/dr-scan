@@ -35,6 +35,7 @@
 | `engine.js`, `worker.js` | โหลดโมเดลและวิเคราะห์ภาพใน Web Worker หน้าเว็บจึงไม่ค้าง |
 | `risk_config.json` | เกณฑ์สรุปความเสี่ยง 3 ระดับ |
 | `sw.js`, `manifest.webmanifest`, `icons/` | ใช้งานออฟไลน์และติดตั้งเป็นแอป |
+| `samples/` | ภาพตัวอย่างให้กดลอง (ดู `samples/README.md`) |
 | `training/` | สคริปต์เทรน วัดผล เลือกเกณฑ์ และแปลงโมเดล (ดู `training/README.md`) |
 
 เมื่อเปลี่ยน `model.onnx` ให้เพิ่มเลข `MODEL_VERSION` ใน `sw.js` ด้วย เครื่องที่เคยเปิดเว็บจะได้โหลดโมเดลใหม่
