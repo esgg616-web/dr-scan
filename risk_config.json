@@ -1,0 +1,6 @@
+{
+  "refer_threshold": 0.5,
+  "normal_threshold": 0.5,
+  "source": "default",
+  "note": "ค่าเริ่มต้น ยังไม่ได้ปรับจากข้อมูล จะแทนที่ด้วยค่าจาก training/choose_threshold.py หลังเทรนรอบใหม่"
+}

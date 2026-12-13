@@ -375,6 +375,27 @@
   .logits{ font-family:'Space Grotesk', sans-serif; font-size:0.74rem; color:var(--text); word-break:break-word; }
   .behind-foot{ padding:0 14px 12px; font-size:0.74rem; color:var(--muted); }
 
+  /* ---------- สรุปความเสี่ยง ---------- */
+  .risk{ border-radius:10px; padding:14px 16px; margin-bottom:18px; border:1px solid var(--hairline); background:var(--panel-alt); }
+  .risk-head{ display:flex; align-items:center; gap:10px; font-size:1rem; }
+  .risk-dot{ width:12px; height:12px; border-radius:50%; flex:none; }
+  .risk-meter{ position:relative; height:8px; border-radius:4px; background:rgba(255,255,255,0.06); margin:12px 0 6px; }
+  .risk-fill{ height:100%; border-radius:4px; }
+  .risk-th{ position:absolute; top:-4px; width:2px; height:16px; background:var(--text); opacity:0.7; }
+  .risk-meta{ font-size:0.78rem; color:var(--muted); }
+  .risk-meta b{ color:var(--text); font-family:'Space Grotesk', sans-serif; }
+  .risk p{ margin:8px 0 0; font-size:0.84rem; line-height:1.6; }
+  .risk p.risk-extra{ font-size:0.78rem; color:var(--muted); }
+  .risk-refer{ border-color:rgba(224,149,74,0.55); background:rgba(224,149,74,0.10); }
+  .risk-refer .risk-dot, .risk-refer .risk-fill{ background:var(--amber); }
+  .risk-refer .risk-head b{ color:#f2b67a; }
+  .risk-watch{ border-color:rgba(184,163,79,0.55); background:rgba(184,163,79,0.10); }
+  .risk-watch .risk-dot, .risk-watch .risk-fill{ background:#c9b45a; }
+  .risk-watch .risk-head b{ color:#ddc874; }
+  .risk-normal{ border-color:rgba(123,201,160,0.45); background:rgba(123,201,160,0.08); }
+  .risk-normal .risk-dot, .risk-normal .risk-fill{ background:var(--mint); }
+  .risk-normal .risk-head b{ color:var(--mint); }
+
   /* ---------- heatmap ---------- */
   .cam-wrap{ display:grid; grid-template-columns:minmax(0, 320px) 1fr; gap:16px; align-items:start; }
   @media (max-width: 620px){ .cam-wrap{ grid-template-columns:1fr; } }
@@ -762,9 +783,42 @@ function renderScale(topIdx){
       <div class="scale-labels">${labels}</div>
       <div class="scale-refer"><div>ระยะ 2 ขึ้นไป ควรพบจักษุแพทย์</div></div>
     </div>`;
-  verdictBox.innerHTML = topIdx >= 2
-    ? `<div class="verdict refer">ผลนี้อยู่ในกลุ่มที่ควรพบจักษุแพทย์ (ระยะ 2 ขึ้นไป) การแยกระหว่างระยะ 2, 3 และ 4 ของโมเดลยังคลาดเคลื่อนได้</div>`
-    : `<div class="verdict keep">ผลนี้ยังไม่ถึงเกณฑ์ส่งต่อ แต่ผู้ป่วยเบาหวานควรตรวจจอประสาทตาตามรอบอย่างน้อยปีละครั้ง</div>`;
+}
+
+// ---------- สรุปความเสี่ยง 3 ระดับ ----------
+let RISK = { refer_threshold: 0.5, normal_threshold: 0.5, source: 'default' };
+async function loadRisk(){
+  try {
+    const r = await fetch('risk_config.json', { cache: 'no-cache' });
+    if (r.ok) RISK = Object.assign({}, RISK, await r.json());
+  } catch (e) { /* ใช้ค่าเริ่มต้น */ }
+  renderAbout();
+}
+const RISK_TEXT = {
+  refer:  { title: 'ควรพบจักษุแพทย์', advice: 'ควรนัดพบจักษุแพทย์เพื่อตรวจยืนยัน ระบบนี้เป็นเพียงการคัดกรองเบื้องต้น' },
+  watch:  { title: 'เฝ้าระวัง ควรตรวจติดตาม', advice: 'พบสัญญาณบางอย่างแต่ยังไม่ถึงเกณฑ์ส่งต่อ ควรตรวจซ้ำตามนัด และถ้ามีอาการตามัวหรือมองเห็นผิดปกติ ควรพบแพทย์ทันที' },
+  normal: { title: 'ไม่พบสัญญาณชัดเจน', advice: 'ยังไม่ถึงเกณฑ์ส่งต่อ ผู้ป่วยเบาหวานควรตรวจจอประสาทตาตามรอบอย่างน้อยปีละครั้ง' },
+};
+function riskOf(probs){
+  const pRefer = probs[2] + probs[3] + probs[4];
+  const level = pRefer >= RISK.refer_threshold ? 'refer' : (probs[0] >= RISK.normal_threshold ? 'normal' : 'watch');
+  return { level, pRefer };
+}
+function renderRisk(h){
+  const { level, pRefer } = riskOf(h.probs);
+  const t = RISK_TEXT[level];
+  const extra = level === 'refer' && h.topIdx >= 2
+    ? '<p class="risk-extra">การแยกระหว่างระยะ 2, 3 และ 4 ของโมเดลยังคลาดเคลื่อนได้ จึงสรุปเป็นกลุ่มที่ควรส่งต่อแทนการยึดระยะเดียว</p>'
+    : (level === 'refer' && h.topIdx < 2
+      ? `<p class="risk-extra">แม้ระยะที่โอกาสสูงสุดคือ${CLASSES[h.topIdx].short} แต่โอกาสรวมของระยะ 2–4 ถึงเกณฑ์ส่งต่อ ระบบจึงเลือกทางที่ปลอดภัยกว่า</p>` : '');
+  verdictBox.innerHTML = `
+    <div class="risk risk-${level}">
+      <div class="risk-head"><span class="risk-dot"></span><b>${t.title}</b></div>
+      <div class="risk-meter" aria-hidden="true"><div class="risk-fill" style="width:${(pRefer * 100).toFixed(1)}%"></div>
+        <div class="risk-th" style="left:${RISK.refer_threshold * 100}%"></div></div>
+      <div class="risk-meta">โอกาสอยู่ในกลุ่มที่ควรส่งต่อ (ระยะ 2–4) <b>${(pRefer * 100).toFixed(0)}%</b> · เกณฑ์ส่งต่อ ≥ ${(RISK.refer_threshold * 100).toFixed(0)}%</div>
+      <p>${t.advice}</p>${extra}
+    </div>`;
 }
 
 function renderResult(h){
@@ -787,6 +841,7 @@ function renderResult(h){
     resultSub.textContent = CLASSES[topIdx].desc;
     barList.style.opacity = 1;
     renderScale(topIdx);
+    renderRisk(h);
   } else {
     resultLabel.textContent = 'ประเมินไม่ได้ — ควรให้แพทย์ตรวจ';
     resultLabel.style.color = '#a9b8c6';
@@ -1132,6 +1187,7 @@ function renderAbout(){
     <h3>เกณฑ์ด่านตรวจภาพ</h3>
     <ul>
       <li>ความคมชัด ≥ ${DRCore.CFG.MIN_SHARPNESS}, คอนทราสต์ ≥ ${DRCore.CFG.MIN_CONTRAST}, ความสว่าง ≥ ${DRCore.CFG.MIN_BRIGHTNESS}, ความมั่นใจ ≥ ${DRCore.CFG.MIN_CONFIDENCE * 100}%</li>
+      <li>สรุปความเสี่ยง: โอกาสรวมระยะ 2–4 ≥ ${(RISK.refer_threshold * 100).toFixed(0)}% → ควรพบจักษุแพทย์, ไม่เช่นนั้นถ้าโอกาสปกติ ≥ ${(RISK.normal_threshold * 100).toFixed(0)}% → ไม่พบสัญญาณชัดเจน, นอกนั้น → เฝ้าระวัง ${RISK.source === 'default' ? '(ค่าเริ่มต้น ยังไม่ได้ปรับจากข้อมูล)' : '(เลือกจากชุด ' + RISK.source + ')'}</li>
       <li>ภาพ fundus: มุมภาพมืด ≥ ${DRCore.CFG.FUNDUS_CORNER_DARK * 100}%, สัดส่วนสีแดง/เขียว ≥ ${DRCore.CFG.FUNDUS_R_OVER_G} และแดง/น้ำเงิน ≥ ${DRCore.CFG.FUNDUS_R_OVER_B}, พิกเซลสีขาว ≤ ${DRCore.CFG.FUNDUS_MAX_WHITE * 100}%</li>
     </ul>
     <p style="margin-top:16px">โปรเจกต์นี้เป็นต้นแบบเพื่อการศึกษา ไม่ใช่เครื่องมือแพทย์ และไม่ผ่านการรับรองทางคลินิก</p>
@@ -1156,6 +1212,7 @@ async function readPixels(file){
 renderExamples();
 renderHistory();
 renderAbout();
+loadRisk();
 initModel();
 </script>
 </body>
