@@ -375,6 +375,71 @@
   .logits{ font-family:'Space Grotesk', sans-serif; font-size:0.74rem; color:var(--text); word-break:break-word; }
   .behind-foot{ padding:0 14px 12px; font-size:0.74rem; color:var(--muted); }
 
+  /* ---------- โหมดภาพเดียว / 2 ตา ---------- */
+  .mode-switch{ display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:9px; background:var(--panel-alt); border:1px solid var(--hairline); margin-bottom:14px; }
+  .mode-btn{ border:none; background:transparent; color:var(--muted); font-family:inherit; font-size:0.82rem; padding:8px; border-radius:6px; cursor:pointer; }
+  .mode-btn.on{ background:var(--teal); color:#0d1613; font-weight:600; }
+  .eye-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .eye-slot{ display:flex; flex-direction:column; gap:6px; padding:0; border:none; background:none; color:inherit; font-family:inherit; cursor:pointer; text-align:left; }
+  .eye-label{ font-size:0.8rem; font-weight:600; }
+  .eye-drop{
+    position:relative; display:flex; align-items:center; justify-content:center; aspect-ratio:1 / 1; overflow:hidden;
+    border:1.5px dashed var(--hairline); border-radius:8px; background:#000; transition:border-color .2s;
+  }
+  .eye-slot:hover .eye-drop, .eye-slot.drag .eye-drop{ border-color:var(--teal); }
+  .eye-slot.filled .eye-drop{ border-style:solid; }
+  .eye-slot.busy .eye-drop{ border-color:var(--teal); animation:pulse 1s ease-in-out infinite alternate; }
+  @keyframes pulse{ from{ box-shadow:0 0 0 0 rgba(79,168,154,0.0); } to{ box-shadow:0 0 0 4px rgba(79,168,154,0.35); } }
+  .eye-hint{ font-size:0.75rem; color:var(--muted); padding:8px; text-align:center; }
+  .eye-drop img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .pair-help{ font-size:0.75rem; color:var(--muted); margin:10px 0 0; }
+
+  /* ---------- สรุปรายคน ---------- */
+  .pair-head{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:12px; }
+  .pair-head h2{ font-size:1.05rem; margin:0; font-weight:600; }
+  .pair-time{ font-size:0.75rem; color:var(--muted); }
+  .pair-eyes{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .eye-tile{
+    display:grid; grid-template-columns:64px 1fr; gap:10px; align-items:center; padding:8px; border-radius:8px;
+    border:1px solid var(--hairline); background:var(--panel-alt); color:inherit; font-family:inherit; text-align:left; cursor:pointer;
+  }
+  .eye-tile.active{ border-color:var(--teal); }
+  .eye-tile img{ width:64px; height:64px; object-fit:cover; border-radius:6px; background:#000; }
+  .eye-tile .t1{ font-size:0.75rem; color:var(--muted); }
+  .eye-tile .t2{ font-size:0.88rem; font-weight:600; }
+  .eye-tile .t3{ font-size:0.75rem; }
+  .result-actions{ display:flex; justify-content:flex-end; margin-top:16px; }
+  .hitem .eye-tag{
+    position:absolute; right:4px; top:4px; font-family:'Space Grotesk', sans-serif; font-size:0.65rem; font-weight:700;
+    padding:0 5px; border-radius:5px; background:rgba(13,22,19,0.85); color:var(--text);
+  }
+
+  /* ---------- รายงานสำหรับพิมพ์ / PDF ---------- */
+  #printArea{ display:none; }
+  @media print{
+    @page{ size:A4; margin:14mm; }
+    body{ background:#fff !important; color:#111 !important; }
+    body > .wrap{ display:none !important; }
+    #printArea{ display:block; font-family:'IBM Plex Sans Thai', sans-serif; color:#111; font-size:10.5pt; line-height:1.5; }
+  }
+  .rp-head{ display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #2e7a6d; padding-bottom:6px; margin-bottom:10px; }
+  .rp-head h1{ font-size:16pt; margin:0; color:#2e7a6d; }
+  .rp-head div{ font-size:9pt; color:#444; text-align:right; }
+  .rp-overall{ border:1.5px solid #999; border-radius:6px; padding:8px 10px; margin-bottom:10px; }
+  .rp-overall b{ font-size:12pt; }
+  .rp-eye{ display:grid; grid-template-columns:45mm 1fr; gap:10px; border:1px solid #ccc; border-radius:6px; padding:8px; margin-bottom:8px; break-inside:avoid; }
+  .rp-imgs{ display:grid; gap:4px; }
+  .rp-imgs img{ width:45mm; height:45mm; object-fit:cover; border-radius:4px; background:#000; }
+  .rp-imgs .cap{ font-size:7.5pt; color:#555; }
+  .rp-eye h2{ font-size:11.5pt; margin:0 0 2px; }
+  .rp-eye table{ border-collapse:collapse; width:100%; font-size:9pt; margin-top:4px; }
+  .rp-eye td{ border-bottom:1px solid #eee; padding:2px 4px; }
+  .rp-eye td:last-child{ text-align:right; }
+  .rp-risk-refer{ border-color:#d98c3f !important; background:#fdf3e8; }
+  .rp-risk-watch{ border-color:#b8a34f !important; background:#faf6e6; }
+  .rp-risk-normal{ border-color:#4fa89a !important; background:#ecf6f3; }
+  .rp-foot{ font-size:8.5pt; color:#444; border-top:1px solid #ccc; padding-top:6px; margin-top:8px; }
+
   /* ---------- สรุปความเสี่ยง ---------- */
   .risk{ border-radius:10px; padding:14px 16px; margin-bottom:18px; border:1px solid var(--hairline); background:var(--panel-alt); }
   .risk-head{ display:flex; align-items:center; gap:10px; font-size:1rem; }
@@ -447,15 +512,35 @@
       </div>
 
       <div class="card">
-        <div class="dropzone" id="dropzone">
-          <div class="icon">◎</div>
-          <p>แตะหรือลากภาพถ่ายจอประสาทตา (fundus image) มาวาง<br>รองรับ JPG, PNG</p>
+        <div class="mode-switch" role="tablist" aria-label="โหมดการตรวจ">
+          <button class="mode-btn on" data-mode="single" role="tab" aria-selected="true">ภาพเดียว</button>
+          <button class="mode-btn" data-mode="pair" role="tab" aria-selected="false">2 ตา (ขวา + ซ้าย)</button>
         </div>
         <input type="file" id="fileInput" accept="image/*">
 
-        <div class="preview-box hidden" id="previewBox">
-          <img id="previewImg" src="" alt="ภาพที่อัปโหลด">
-          <div class="scanline" id="scanline"></div>
+        <div id="singleBox">
+          <div class="dropzone" id="dropzone">
+            <div class="icon">◎</div>
+            <p>แตะหรือลากภาพถ่ายจอประสาทตา (fundus image) มาวาง<br>รองรับ JPG, PNG</p>
+          </div>
+          <div class="preview-box hidden" id="previewBox">
+            <img id="previewImg" src="" alt="ภาพที่อัปโหลด">
+            <div class="scanline" id="scanline"></div>
+          </div>
+        </div>
+
+        <div id="pairBox" class="hidden">
+          <div class="eye-grid">
+            <button class="eye-slot" data-eye="R" aria-label="เลือกภาพตาขวา">
+              <span class="eye-label">ตาขวา (R)</span>
+              <span class="eye-drop"><span class="eye-hint">แตะหรือลากภาพมาวาง</span><img alt="ภาพตาขวา" class="hidden"></span>
+            </button>
+            <button class="eye-slot" data-eye="L" aria-label="เลือกภาพตาซ้าย">
+              <span class="eye-label">ตาซ้าย (L)</span>
+              <span class="eye-drop"><span class="eye-hint">แตะหรือลากภาพมาวาง</span><img alt="ภาพตาซ้าย" class="hidden"></span>
+            </button>
+          </div>
+          <p class="pair-help">ระบบจะสรุปผลรายคนโดยยึดข้างที่ผลแย่กว่า ตามหลักการคัดกรองจริง</p>
         </div>
 
         <button class="primary" id="analyzeBtn" disabled>วิเคราะห์ภาพ</button>
@@ -482,6 +567,13 @@
           <li><span class="n">2</span>กด “วิเคราะห์ภาพ” ระบบจะตรวจว่าภาพใช้ได้ก่อน แล้วจึงให้โมเดลอ่าน</li>
           <li><span class="n">3</span>ดูระยะที่ได้ ถ้าอยู่ระยะ 2 ขึ้นไป หรือระบบประเมินไม่ได้ ควรพบจักษุแพทย์</li>
         </ol>
+      </div>
+
+      <div class="card hidden" id="pairCard">
+        <div class="pair-head"><h2>สรุปรายคน (2 ตา)</h2><span class="pair-time" id="pairTime"></span></div>
+        <div id="pairOverall"></div>
+        <div class="pair-eyes" id="pairEyes"></div>
+        <p class="pair-help">กดที่ตาแต่ละข้างเพื่อดูรายละเอียดด้านล่าง</p>
       </div>
 
       <div class="card hidden" id="resultCard">
@@ -520,6 +612,10 @@
           <div id="behindBody"></div>
         </details>
 
+        <div class="result-actions">
+          <button class="ghost-btn" id="printBtn">บันทึกผลเป็น PDF / พิมพ์</button>
+        </div>
+
         <div class="note" style="margin-top:16px"><b>หมายเหตุ:</b> ผลลัพธ์จากโมเดลที่เทรนด้วย APTOS 2019 เป็นระบบคัดกรองเบื้องต้นเพื่อการศึกษา ไม่ใช่การวินิจฉัยทางการแพทย์ หากมีความกังวลเกี่ยวกับสุขภาพตา ควรพบจักษุแพทย์</div>
       </div>
     </div>
@@ -533,6 +629,8 @@
   </div>
 
 </div>
+
+<div id="printArea" aria-hidden="true"></div>
 
 <script src="core.js"></script>
 <script>
@@ -630,8 +728,18 @@ function renderExamples(){
 }
 
 // ---------- เลือกรูป ----------
-dropzone.addEventListener('click', () => fileInput.click());
-fileInput.addEventListener('change', e => { if (e.target.files && e.target.files[0]) loadImage(e.target.files[0]); fileInput.value = ''; });
+let mode = 'single';                       // 'single' | 'pair'
+const pairSlots = { R: null, L: null };    // { file, url }
+let pickTarget = 'single';
+let nextPairId = 1;
+const EYE_NAME = { R: 'ตาขวา', L: 'ตาซ้าย' };
+
+dropzone.addEventListener('click', () => { pickTarget = 'single'; fileInput.click(); });
+fileInput.addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (f) (mode === 'pair' && pickTarget !== 'single') ? setEye(pickTarget, f) : loadImage(f);
+  fileInput.value = '';
+});
 ['dragover','dragleave','drop'].forEach(evt => {
   dropzone.addEventListener(evt, e => {
     e.preventDefault();
@@ -639,6 +747,56 @@ fileInput.addEventListener('change', e => { if (e.target.files && e.target.files
     if (evt === 'drop' && e.dataTransfer.files[0]) loadImage(e.dataTransfer.files[0]);
   });
 });
+document.querySelectorAll('.eye-slot').forEach(slot => {
+  const eye = slot.dataset.eye;
+  slot.addEventListener('click', () => { pickTarget = eye; fileInput.click(); });
+  ['dragover','dragleave','drop'].forEach(evt => {
+    slot.addEventListener(evt, e => {
+      e.preventDefault();
+      slot.classList.toggle('drag', evt === 'dragover');
+      if (evt === 'drop' && e.dataTransfer.files[0]) setEye(eye, e.dataTransfer.files[0]);
+    });
+  });
+});
+document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+function setMode(m){
+  mode = m;
+  pickTarget = 'single';
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    const on = b.dataset.mode === m;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on);
+  });
+  $('singleBox').classList.toggle('hidden', m !== 'single');
+  $('pairBox').classList.toggle('hidden', m !== 'pair');
+  updateAnalyzeBtn();
+}
+
+function setEye(eye, file){
+  const old = pairSlots[eye];
+  if (old && !inHistory(old.url)) URL.revokeObjectURL(old.url);
+  const url = URL.createObjectURL(file);
+  pairSlots[eye] = { file, url };
+  const slot = document.querySelector(`.eye-slot[data-eye="${eye}"]`);
+  const img = slot.querySelector('img');
+  img.src = url; img.classList.remove('hidden');
+  slot.querySelector('.eye-hint').classList.add('hidden');
+  slot.classList.add('filled');
+  setStep(1);
+  updateAnalyzeBtn();
+}
+
+function updateAnalyzeBtn(){
+  if (mode === 'single') {
+    analyzeBtn.textContent = 'วิเคราะห์ภาพ';
+    analyzeBtn.disabled = !(modelReady && currentFile);
+  } else {
+    const n = (pairSlots.R ? 1 : 0) + (pairSlots.L ? 1 : 0);
+    analyzeBtn.textContent = n === 2 ? 'วิเคราะห์ทั้ง 2 ตา' : `เลือกภาพให้ครบ 2 ตา (${n}/2)`;
+    analyzeBtn.disabled = !(modelReady && n === 2);
+  }
+}
 $('aboutLink').addEventListener('click', () => {
   const box = $('aboutBox');
   box.open = true;
@@ -688,44 +846,124 @@ function loadImage(file){
   currentUrl = URL.createObjectURL(file);
   previewImg.src = currentUrl;
   previewBox.classList.remove('hidden');
-  analyzeBtn.disabled = !modelReady;
   resultCard.classList.add('hidden');
+  $('pairCard').classList.add('hidden');
   activeId = null;
   renderHistory();
   setStep(1);
+  updateAnalyzeBtn();
 }
 
 // ---------- วิเคราะห์ ----------
 const fmtSec = ms => (ms / 1000).toFixed(ms < 10000 ? 2 : 1);
 
+/** วิเคราะห์ไฟล์ 1 ไฟล์ คืน entry ที่ใส่ในประวัติแล้ว */
+async function analyzeFile(file, url, extra){
+  const t0 = performance.now();
+  const { data, w, h } = await readPixels(file);
+  const tRead = performance.now() - t0;
+  const r = await Engine.analyze(data, w, h);   // งานหนักทำใน Web Worker หน้าเว็บไม่ค้าง
+  r.timings.read = tRead;
+  r.timings.wall = performance.now() - t0;
+  const entry = Object.assign({ id: nextId++, url, name: file.name || '', time: new Date() }, extra || {}, r);
+  addToHistory(entry);
+  return entry;
+}
+
 analyzeBtn.addEventListener('click', async () => {
-  if (!currentFile || !modelReady) return;
+  if (!modelReady) return;
+  if (mode === 'single' && !currentFile) return;
+  if (mode === 'pair' && !(pairSlots.R && pairSlots.L)) return;
   analyzeBtn.disabled = true;
   analyzeBtn.textContent = 'กำลังวิเคราะห์…';
   setStep(2);
-  scanline.classList.remove('on', 'loop'); void scanline.offsetWidth; scanline.classList.add('on', 'loop');
   await new Promise(r => setTimeout(r, 60)); // ให้ UI วาดแอนิเมชันก่อนเริ่ม
 
   try {
-    const t0 = performance.now();
-    const { data, w, h } = await readPixels(currentFile);
-    const tRead = performance.now() - t0;
-    const r = await Engine.analyze(data, w, h);   // งานหนักทำใน Web Worker หน้าเว็บไม่ค้าง
-    r.timings.read = tRead;
-    r.timings.wall = performance.now() - t0;
-    const entry = Object.assign({ id: nextId++, url: currentUrl, name: currentFile.name || '' }, r);
-    addToHistory(entry);
-    currentFile = null;            // ภาพนี้วิเคราะห์แล้ว ต้องเลือกภาพใหม่ก่อนกดอีกครั้ง
-    showEntry(entry);
+    if (mode === 'single') {
+      scanline.classList.remove('on', 'loop'); void scanline.offsetWidth; scanline.classList.add('on', 'loop');
+      const entry = await analyzeFile(currentFile, currentUrl);
+      currentFile = null;            // ภาพนี้วิเคราะห์แล้ว ต้องเลือกภาพใหม่ก่อนกดอีกครั้ง
+      showEntry(entry);
+    } else {
+      const pairId = nextPairId++, got = {};
+      for (const eye of ['R', 'L']) {
+        const slot = document.querySelector(`.eye-slot[data-eye="${eye}"]`);
+        slot.classList.add('busy');
+        try { got[eye] = await analyzeFile(pairSlots[eye].file, pairSlots[eye].url, { eye, pairId }); }
+        finally { slot.classList.remove('busy'); }
+      }
+      clearPairSlots();
+      showEntry(worseOf(got.R, got.L));
+    }
   } catch (err) {
     console.error(err);
     setStep(1);
     alert('วิเคราะห์ไม่สำเร็จ: ' + ((err && err.message) || err) + '\nลองรูปอื่น หรือรีเฟรชหน้าแล้วลองใหม่');
-    analyzeBtn.disabled = false;
   } finally {
-    analyzeBtn.textContent = 'วิเคราะห์ภาพ';
     scanline.classList.remove('loop', 'on');
+    updateAnalyzeBtn();
   }
+});
+
+function clearPairSlots(){
+  for (const eye of ['R', 'L']) {
+    pairSlots[eye] = null;                  // url ยังใช้อยู่ในประวัติ ไม่ revoke
+    const slot = document.querySelector(`.eye-slot[data-eye="${eye}"]`);
+    slot.classList.remove('filled');
+    slot.querySelector('img').classList.add('hidden');
+    slot.querySelector('.eye-hint').classList.remove('hidden');
+  }
+}
+
+// ---------- สรุปรายคน: ยึดข้างที่แย่กว่า ----------
+function statusOf(h){
+  if (!h.a.isFundus) return { key: 'invalid', rank: 2, title: 'ไม่ใช่ภาพจอประสาทตา' };
+  if (!h.a.assessable) return { key: 'unknown', rank: 2.5, title: 'ประเมินไม่ได้' };
+  const r = riskOf(h.probs);
+  return { key: r.level, rank: { refer: 3, watch: 1, normal: 0 }[r.level], title: RISK_TEXT[r.level].title, pRefer: r.pRefer };
+}
+function worseOf(a, b){ return statusOf(b).rank > statusOf(a).rank ? b : a; }
+function pairOf(pairId){
+  const es = history.filter(x => x.pairId === pairId);
+  return { R: es.find(x => x.eye === 'R'), L: es.find(x => x.eye === 'L') };
+}
+function overallOf(p){
+  const sR = statusOf(p.R), sL = statusOf(p.L);
+  const eyesWith = key => ['R', 'L'].filter(e => statusOf(p[e]).key === key).map(e => EYE_NAME[e]).join(' และ ');
+  if (sR.key === 'invalid' || sL.key === 'invalid')
+    return { cls: 'watch', title: 'ภาพบางข้างใช้ไม่ได้', text: `ภาพ${eyesWith('invalid')}ไม่ใช่ภาพจอประสาทตา กรุณาเลือกภาพใหม่แล้วตรวจอีกครั้ง` };
+  if (sR.key === 'refer' || sL.key === 'refer')
+    return { cls: 'refer', title: 'ควรพบจักษุแพทย์', text: `ผลของ${eyesWith('refer')}ถึงเกณฑ์ส่งต่อ (ยึดข้างที่แย่กว่า)` };
+  if (sR.key === 'unknown' || sL.key === 'unknown')
+    return { cls: 'refer', title: 'ควรให้แพทย์ตรวจ', text: `ระบบประเมิน${eyesWith('unknown')}ไม่ได้ เพราะคุณภาพภาพหรือความมั่นใจไม่พอ` };
+  if (sR.key === 'watch' || sL.key === 'watch')
+    return { cls: 'watch', title: 'เฝ้าระวัง ควรตรวจติดตาม', text: `พบสัญญาณบางอย่างที่${eyesWith('watch')} แต่ยังไม่ถึงเกณฑ์ส่งต่อ` };
+  return { cls: 'normal', title: 'ไม่พบสัญญาณชัดเจนทั้ง 2 ตา', text: 'ยังไม่ถึงเกณฑ์ส่งต่อ ผู้ป่วยเบาหวานควรตรวจจอประสาทตาตามรอบอย่างน้อยปีละครั้ง' };
+}
+function renderPair(h){
+  const card = $('pairCard');
+  if (!h.pairId) { card.classList.add('hidden'); return; }
+  const p = pairOf(h.pairId);
+  if (!p.R || !p.L) { card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  const o = overallOf(p);
+  $('pairTime').textContent = p.R.time ? p.R.time.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  $('pairOverall').innerHTML = `<div class="risk risk-${o.cls}"><div class="risk-head"><span class="risk-dot"></span><b>${o.title}</b></div><p>${o.text}</p></div>`;
+  $('pairEyes').innerHTML = ['R', 'L'].map(e => {
+    const x = p[e], st = statusOf(x);
+    const grade = x.a.isFundus && x.a.assessable ? `${CLASSES[x.topIdx].short} · ${(x.probs[x.topIdx] * 100).toFixed(0)}%` : '—';
+    return `<button class="eye-tile ${x.id === activeId ? 'active' : ''}" data-id="${x.id}">
+      <img src="${x.url}" alt="${EYE_NAME[e]}">
+      <span><span class="t1">${EYE_NAME[e]} (${e})</span><br><span class="t2">${st.title}</span><br><span class="t3">${grade}</span></span>
+    </button>`;
+  }).join('');
+}
+$('pairEyes').addEventListener('click', e => {
+  const t = e.target.closest('.eye-tile');
+  if (!t) return;
+  const h = history.find(x => x.id === Number(t.dataset.id));
+  if (h) showEntry(h);
 });
 
 // ---------- ประวัติ ----------
@@ -733,7 +971,8 @@ function addToHistory(entry){
   history.unshift(entry);
   while (history.length > MAX_HISTORY) {
     const old = history.pop();
-    if (old.url !== currentUrl) URL.revokeObjectURL(old.url);
+    const inSlots = Object.values(pairSlots).some(x => x && x.url === old.url);
+    if (old.url !== currentUrl && !inSlots) URL.revokeObjectURL(old.url);
   }
 }
 
@@ -748,7 +987,7 @@ function renderHistory(){
   historyEl.innerHTML = history.map(h => {
     const b = badgeOf(h);
     return `<button class="hitem ${h.id === activeId ? 'active' : ''}" data-id="${h.id}" aria-label="ดูผลภาพที่ ${h.id}">
-      <img src="${h.url}" alt=""><span class="badge" style="background:${b.color}">${b.text}</span></button>`;
+      <img src="${h.url}" alt="">${h.eye ? `<span class="eye-tag">${h.eye}</span>` : ''}<span class="badge" style="background:${b.color}">${b.text}</span></button>`;
   }).join('');
 }
 historyEl.addEventListener('click', e => {
@@ -757,16 +996,20 @@ historyEl.addEventListener('click', e => {
   const h = history.find(x => x.id === Number(btn.dataset.id));
   if (!h) return;
   currentFile = null;
-  currentUrl = h.url;
-  previewImg.src = h.url;
-  previewBox.classList.remove('hidden');
-  analyzeBtn.disabled = true;
+  if (!h.pairId) {
+    if (mode !== 'single') setMode('single');
+    currentUrl = h.url;
+    previewImg.src = h.url;
+    previewBox.classList.remove('hidden');
+  }
+  updateAnalyzeBtn();
   showEntry(h);
 });
 
 function showEntry(h){
   activeId = h.id;
   renderHistory();
+  renderPair(h);
   renderResult(h);
   guideCard.classList.add('hidden');
   guideToggle.classList.remove('hidden');
@@ -872,6 +1115,7 @@ function renderResult(h){
     barList.appendChild(row);
     requestAnimationFrame(() => { row.querySelector('.bar-fill').style.width = (probs[idx]*100) + '%'; });
   });
+  if (h.eye) resultLabel.textContent = EYE_NAME[h.eye] + ' · ' + resultLabel.textContent;
   $('timingLine').innerHTML = h.timings
     ? `วิเคราะห์เสร็จใน <b>${fmtSec(h.timings.wall)} วินาที</b> · ประมวลผลในเครื่องนี้ ภาพไม่ถูกส่งออกไป`
     : '';
@@ -936,6 +1180,63 @@ function renderBehind(h){
 }
 
 
+// ---------- บันทึกผลเป็น PDF / พิมพ์ (สร้างในเครื่อง ไม่ส่งไปไหน) ----------
+function reportEyeHtml(h){
+  const st = statusOf(h);
+  const ok = h.a.isFundus && h.a.assessable;
+  const title = h.eye ? `${EYE_NAME[h.eye]} (${h.eye})` : 'ภาพที่ตรวจ';
+  let camUrl = '';
+  if (h.cam && ok) {
+    const c = document.createElement('canvas');
+    drawCamTo(c, h, h.topIdx, true, 0.65);
+    camUrl = c.toDataURL('image/png');
+  }
+  const gradeLine = ok ? `${CLASSES[h.topIdx].name} (${(h.probs[h.topIdx] * 100).toFixed(1)}%)`
+    : (h.a.isFundus ? 'ประเมินไม่ได้ — ควรให้แพทย์ตรวจ' : 'ไม่ใช่ภาพจอประสาทตา');
+  const riskLine = ok ? `${st.title} · โอกาสอยู่ในกลุ่มระยะ 2–4 ${(st.pRefer * 100).toFixed(0)}%` : 'สาเหตุ: ' + h.a.reasons.join(' · ');
+  const probRows = CLASSES.map((c, i) => `<tr><td>${c.short}</td><td>${(h.probs[i] * 100).toFixed(1)}%</td></tr>`).join('');
+  const qcRows = h.a.checks.map(c => `<tr><td>${c.ok ? '✓' : '✗'} ${c.label}</td><td>${c.value} (เกณฑ์ ${c.need})</td></tr>`).join('');
+  return `<div class="rp-eye ${ok ? 'rp-risk-' + st.key : ''}">
+      <div class="rp-imgs"><img src="${h.url}" alt=""><div class="cap">ภาพที่อัปโหลด</div>
+        ${camUrl ? `<img src="${camUrl}" alt=""><div class="cap">heatmap ของ${CLASSES[h.topIdx].short}</div>` : ''}</div>
+      <div><h2>${title}</h2><div><b>${gradeLine}</b></div><div>${riskLine}</div>
+        <table>${ok ? probRows : ''}${qcRows}</table></div>
+    </div>`;
+}
+
+function buildReport(h){
+  const entries = h.pairId ? [pairOf(h.pairId).R, pairOf(h.pairId).L].filter(Boolean) : [h];
+  const when = (h.time || new Date()).toLocaleString('th-TH', { dateStyle: 'long', timeStyle: 'short' });
+  let overall = '';
+  if (h.pairId && entries.length === 2) {
+    const o = overallOf(pairOf(h.pairId));
+    overall = `<div class="rp-overall rp-risk-${o.cls}"><b>สรุปรายคน: ${o.title}</b><div>${o.text}</div></div>`;
+  } else if (h.a.isFundus && h.a.assessable) {
+    const st = statusOf(h);
+    overall = `<div class="rp-overall rp-risk-${st.key}"><b>สรุป: ${st.title}</b><div>${RISK_TEXT[st.key].advice}</div></div>`;
+  }
+  $('printArea').innerHTML = `
+    <div class="rp-head"><h1>DR Scan · ผลการคัดกรองเบาหวานขึ้นตา</h1><div>${when}<br>${location.host}${location.pathname}</div></div>
+    ${overall}
+    ${entries.map(reportEyeHtml).join('')}
+    <div class="rp-foot">ผลจากต้นแบบเพื่อการศึกษา ไม่ใช่การวินิจฉัยทางการแพทย์ หากมีความกังวลเกี่ยวกับสุขภาพตาควรพบจักษุแพทย์ ·
+      โมเดล EfficientNet-B0 เทรนด้วยชุดข้อมูล APTOS 2019 · เกณฑ์ส่งต่อ: โอกาสรวมระยะ 2–4 ≥ ${(RISK.refer_threshold * 100).toFixed(0)}% ·
+      ประมวลผลในเครื่องของผู้ใช้ ไม่มีการส่งภาพไปเซิร์ฟเวอร์</div>`;
+}
+
+$('printBtn').addEventListener('click', async () => {
+  const h = history.find(x => x.id === activeId);
+  if (!h) return;
+  buildReport(h);
+  const imgs = [...$('printArea').querySelectorAll('img')];
+  await Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  const t = h.time || new Date(), pad = n => String(n).padStart(2, '0');
+  const oldTitle = document.title;
+  document.title = `DR-Scan-${t.getFullYear()}${pad(t.getMonth() + 1)}${pad(t.getDate())}-${pad(t.getHours())}${pad(t.getMinutes())}`; // ชื่อไฟล์ PDF
+  window.addEventListener('afterprint', () => { document.title = oldTitle; }, { once: true });
+  window.print();
+});
+
 // ---------- heatmap (Class Activation Map) ----------
 let camEntry = null, camClass = 0;
 const CAM_STOPS = [ // [ตำแหน่ง, r, g, b]
@@ -961,13 +1262,15 @@ function renderCam(h){
 }
 
 function drawCam(){
-  const h = camEntry;
-  if (!h) return;
-  const canvas = $('camCanvas'), S = h.size;
+  if (!camEntry) return;
+  drawCamTo($('camCanvas'), camEntry, camClass, $('camToggle').checked, $('camOpacity').value / 100);
+}
+
+/** วาดภาพที่โมเดลเห็น (+ heatmap ของระยะ cls) ลง canvas ใช้ทั้งบนหน้าเว็บและในรายงาน PDF */
+function drawCamTo(canvas, h, cls, show, alpha){
+  const S = h.size;
   canvas.width = S; canvas.height = S;
   const ctx = canvas.getContext('2d');
-  const show = $('camToggle').checked;
-  const alpha = $('camOpacity').value / 100;
 
   // ภาพพื้น: เป็นสีปกติเมื่อปิด heatmap, เป็นขาวดำเมื่อเปิด สีของ heatmap จะได้เด่น
   const base = ctx.createImageData(S, S);
@@ -1000,7 +1303,7 @@ function drawCam(){
       if (d > dmax) dmax = d;
     }
   }
-  const off = camClass * N;
+  const off = cls * N;
   const G = 160, up = new Float32Array(G * G);
   for (let y = 0; y < G; y++) {
     const sy = Math.min(Math.max((y + 0.5) * ch / G - 0.5, 0), ch - 1), y0 = Math.floor(sy), y1 = Math.min(y0 + 1, ch - 1), fy = sy - y0;
@@ -1118,7 +1421,7 @@ async function initModel(){
     modelReady = true;
     modelStatus.textContent = 'โมเดลพร้อมใช้งาน';
     loadTrack.classList.add('hidden');
-    if (currentFile) analyzeBtn.disabled = false;
+    updateAnalyzeBtn();
     enableOffline();
   } catch (err) {
     console.error(err);
