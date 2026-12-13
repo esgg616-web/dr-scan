@@ -40,6 +40,7 @@
 | `risk_config.json` | เกณฑ์สรุปความเสี่ยง 3 ระดับ |
 | `sw.js`, `manifest.webmanifest`, `icons/` | ใช้งานออฟไลน์และติดตั้งเป็นแอป |
 | `samples/` | ภาพตัวอย่างให้กดลอง (ดู `samples/README.md`) |
+| `fonts/` | ฟอนต์ IBM Plex Sans Thai และ Space Grotesk (SIL Open Font License 1.1) เก็บไว้ในเว็บเอง ใช้ได้ตอนออฟไลน์ และหน้าเว็บไม่เรียกบริการภายนอกเลย |
 | `training/` | สคริปต์เทรน วัดผล เลือกเกณฑ์ และแปลงโมเดล (ดู `training/README.md`) |
 | `tests/`, `.github/workflows/test.yml` | ตรวจอัตโนมัติทุกครั้งที่อัปโหลด: การย่อภาพของเว็บตรงกับ PIL ทุกพิกเซล, model.onnx มี heatmap และขนาดตรงกับ `model_config.json`, ไฟล์ตั้งค่าและภาพตัวอย่างถูกต้อง |
 
