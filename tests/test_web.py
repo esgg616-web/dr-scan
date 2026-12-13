@@ -107,3 +107,15 @@ def test_scripts_parse(tmp_path):
     subprocess.run(["node", str(page)], check=True)
     for f in ["core.js", "engine.js", "worker.js", "sw.js"]:
         subprocess.run(["node", "--check", str(ROOT / f)], check=True)
+
+
+def test_offline_files_exist():
+    """ไฟล์ที่ sw.js เก็บไว้ใช้ออฟไลน์ต้องมีอยู่จริง ถ้าขาดไฟล์เดียว การติดตั้งออฟไลน์จะล้มทั้งหมด"""
+    sw = (ROOT / "sw.js").read_text(encoding="utf-8")
+    listed = re.findall(r"'\./([^']+)'", sw.split("self.addEventListener('install'")[0])
+    assert len(listed) > 10
+    missing = [f for f in listed if not (ROOT / f).exists()]
+    assert not missing, f"sw.js อ้างถึงไฟล์ที่ไม่มี: {missing}"
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert "fonts.googleapis.com" not in html, "หน้าเว็บไม่ควรโหลดไฟล์จากบริการภายนอก"
+

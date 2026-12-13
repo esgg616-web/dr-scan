@@ -12,7 +12,8 @@ const SHELL_CACHE = 'drscan-shell';
 const HEAVY_CACHE = 'drscan-heavy-' + MODEL_VERSION;
 
 const SHELL = ['./', './index.html', './core.js', './engine.js', './worker.js', './model_config.json', './risk_config.json', './manifest.webmanifest',
-               './icons/icon-192.png', './icons/icon-512.png'];
+               './icons/icon-192.png', './icons/icon-512.png', './fonts/fonts.css',
+               './fonts/ibm-plex-sans-thai-thai-300-normal.woff2', './fonts/ibm-plex-sans-thai-latin-300-normal.woff2', './fonts/ibm-plex-sans-thai-thai-400-normal.woff2', './fonts/ibm-plex-sans-thai-latin-400-normal.woff2', './fonts/ibm-plex-sans-thai-thai-500-normal.woff2', './fonts/ibm-plex-sans-thai-latin-500-normal.woff2', './fonts/ibm-plex-sans-thai-thai-600-normal.woff2', './fonts/ibm-plex-sans-thai-latin-600-normal.woff2', './fonts/ibm-plex-sans-thai-thai-700-normal.woff2', './fonts/ibm-plex-sans-thai-latin-700-normal.woff2', './fonts/space-grotesk-latin-400-normal.woff2', './fonts/space-grotesk-latin-500-normal.woff2', './fonts/space-grotesk-latin-600-normal.woff2', './fonts/space-grotesk-latin-700-normal.woff2'];
 const HEAVY = ['./model.onnx', './ort/ort.wasm.min.js', './ort/ort-wasm-simd-threaded.mjs',
                './ort/ort-wasm-simd-threaded.wasm'];
 
@@ -62,7 +63,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // ฟอนต์จาก Google ให้เบราว์เซอร์จัดการเอง
+  if (url.origin !== self.location.origin) return; // ไฟล์จากที่อื่น ให้เบราว์เซอร์จัดการเอง
 
   if (isHeavy(url)) {
     event.respondWith((async () => {
