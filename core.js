@@ -109,7 +109,11 @@
 
   /** เตรียมรูปเข้าโมเดล: Resize(bilinear) -> ToTensor -> Normalize  => Float32Array CHW */
   function preprocess(rgba, w, h, size) {
-    const rgb = resizeRGB(rgba, w, h, size, size, 'bilinear');
+    return normalizeCHW(resizeRGB(rgba, w, h, size, size, 'bilinear'), size);
+  }
+
+  /** ภาพ RGB ที่ย่อแล้ว (size*size*3) -> ToTensor -> Normalize  => Float32Array CHW */
+  function normalizeCHW(rgb, size) {
     const n = size * size;
     const out = new Float32Array(3 * n);
     for (let i = 0; i < n; i++) {
@@ -255,7 +259,7 @@
     };
   }
 
-  const api = { CFG, resizeRGB, preprocess, measureQuality, checkFundus, softmax, assess };
+  const api = { CFG, resizeRGB, preprocess, normalizeCHW, measureQuality, checkFundus, softmax, assess };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DRCore = api;
 })(typeof self !== 'undefined' ? self : this);
