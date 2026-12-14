@@ -1,12 +1,14 @@
 """ทดสอบหน้าเว็บจริงในเบราว์เซอร์ (Chromium แบบไม่มีหน้าจอ) ทุกครั้งที่อัปโหลดขึ้น GitHub
 
 รันเองได้: pip install playwright && python -m playwright install chromium แล้ว pytest -q tests/test_e2e.py
+ตรวจ WCAG ด้วย: npm install --prefix /tmp/axe axe-core แล้วตั้ง AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js
 ภาพทดสอบสร้างขึ้นเองตอนรัน (ภาพจำลอง ไม่ใช่ภาพผู้ป่วย)
 """
 import csv
 import functools
 import http.server
 import io
+import os
 import socket
 import threading
 from pathlib import Path
@@ -147,4 +149,41 @@ def test_display_settings_persist(page):
     page.click("#displayReset")
     page.keyboard.press("Escape")
     page.wait_for_function("document.getElementById('modelStatus').textContent.includes('พร้อม')", timeout=120000)
+    assert not page.errors
+
+
+AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
+
+
+def axe_violations(page, include=None):
+    return page.evaluate("""async (inc) => {
+      const r = await axe.run(inc ? {include: [inc]} : document, {resultTypes: ['violations'], runOnly: {type: 'tag', values: %s}});
+      return r.violations.map(v => v.id + ': ' + v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(', '));
+    }""" % AXE_TAGS, include)
+
+
+def test_accessibility_wcag(page, tmp_path):
+    """ตรวจมาตรฐานการเข้าถึง WCAG 2.2 ระดับ AA ด้วย axe-core ในทุกธีม (ต้องมี axe-core จาก npm)"""
+    axe = Path(os.environ.get("AXE_JS", ROOT / "node_modules" / "axe-core" / "axe.min.js"))
+    if not axe.exists():
+        pytest.skip("ไม่มี axe-core: npm install axe-core แล้วตั้ง AXE_JS")
+    page.add_script_tag(content=axe.read_text(encoding="utf-8"))
+    page.set_input_files("#fileInput", fundus(tmp_path / "w.png", 7))
+    page.click("#analyzeBtn")
+    page.wait_for_selector("#resultCard:not(.hidden)", timeout=60000)
+    page.evaluate("document.getElementById('behindBox').open = true;"
+                  " document.documentElement.dataset.motion = 'reduce'")  # ไม่ให้สีที่กำลังเปลี่ยนธีมค้างครึ่งทาง
+    found = {}
+    for theme in ("light", "dark", "contrast"):
+        page.evaluate(f"document.documentElement.dataset.theme = '{theme}'")
+        page.wait_for_timeout(200)
+        found[theme] = axe_violations(page)
+    page.click("#displayBtn")
+    found["display dialog"] = axe_violations(page, "#displayDlg")
+    page.keyboard.press("Escape")
+    page.click("#helpBtn")
+    found["help dialog"] = axe_violations(page, "#helpDlg")
+    page.keyboard.press("Escape")
+    page.evaluate("delete document.documentElement.dataset.motion")
+    assert not any(found.values()), found
     assert not page.errors
