@@ -36,6 +36,7 @@
 ## สคริปต์อื่น
 
 - `plot_results.py`: วาดกราฟสำหรับรายงานและสไลด์ (loss/accuracy/QWK ในแต่ละรอบ, confusion matrix, สัดส่วนที่ทายถูกของแต่ละระยะ) รัน `python training\plot_results.py` หลังเทรน และรันอีกครั้งหลัง `eval_test.py` จะได้กราฟของชุด test เพิ่ม ภาพอยู่ใน `stats_output_v2\figures` (ต้องมี `pip install matplotlib`)
+- `calibration.py`: ดูว่าความน่าจะเป็นที่โมเดลบอกเชื่อได้แค่ไหน (Expected Calibration Error และ reliability diagram ของความมั่นใจ และของโอกาสรวมระยะ 2–4) และลอง temperature scaling ที่หาจากชุด val รัน `python training\calibration.py` หลัง `eval_test.py` ได้ `stats_output_v2\calibration.json` และภาพใน `figures` (ไม่เปลี่ยนโมเดลหรือหน้าเว็บ)
 - `compare_web.py`: เทียบผลจากแท็บ "หลายภาพ" บนเว็บกับผลจาก Python ของภาพชุดเดียวกัน
 - `check_heatmap.py`: ตรวจว่า heatmap ชี้ตรงรอยโรคแค่ไหน ด้วยภาพ 81 ภาพที่ผู้เชี่ยวชาญวาดขอบรอยโรคไว้ (ชุด Segmentation ของ IDRiD, CC BY 4.0 ดาวน์โหลดจาก https://zenodo.org/records/17615903 หรือ https://doi.org/10.21227/H25W98) รัน `python training\check_heatmap.py <โฟลเดอร์ที่แตกไฟล์> --model <model.onnx จาก GitHub>` ได้ตัวเลขสรุป และภาพตัวอย่างในโฟลเดอร์ `heatmap_check`
 - `calibrate_fundus.py`: ตรวจเกณฑ์ของด่าน "เป็นภาพจอประสาทตาหรือไม่" กับภาพจริง เช่น `python training\calibrate_fundus.py data3\val meow notfundus`
