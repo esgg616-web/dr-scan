@@ -22,6 +22,19 @@
     --mint:#7bc9a0;
     --text:#eef5f1;
     --muted:#87998f;
+    --muted-strong:#b9c7c0;
+    --on-accent:#0d1613;
+    --accent-press:#3f8c80;
+    --warn-text:#f2b67a;
+    --watch-text:#ddc874;
+    --ok-text:#7bc9a0;
+    --meter-bg:rgba(255,255,255,0.06);
+    --dz-bg:#000;
+    --focus-ring:#9fe3d6;
+    /* สีตัวอักษรของแต่ละระยะ */
+    --c0:#5fbfae; --c1:#86c495; --c2:#d4bd5e; --c3:#ec9f52; --c4:#e8655c;
+    /* สีของผลสรุป */
+    --st-refer:#e0954a; --st-unknown:#a9b8c6; --st-watch:#c9b45a; --st-invalid:#5d6d67; --st-error:#d9614a; --st-normal:#7bc9a0;
   }
   *{box-sizing:border-box;}
   body{
@@ -150,7 +163,7 @@
     border:none;
     border-radius:7px;
     background:var(--teal);
-    color:#0d1613;
+    color:var(--on-accent);
     font-family:'IBM Plex Sans Thai', sans-serif;
     font-weight:600;
     font-size:0.96rem;
@@ -163,7 +176,7 @@
     cursor:not-allowed;
   }
   button.primary:not(:disabled):active{
-    background:#3f8c80;
+    background:var(--accent-press);
   }
 
   .result-head{
@@ -189,7 +202,7 @@
 
   .bar-row{
     display:grid;
-    grid-template-columns:100px 1fr 46px;
+    grid-template-columns:7.2em 1fr 3.9em;
     align-items:center;
     gap:10px;
     margin-bottom:10px;
@@ -238,7 +251,7 @@
   .batch-progress{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; font-size:0.8rem; color:var(--muted); }
   .batch-progress.hidden{ display:none; }
   .batch-lead{ font-size:0.9rem; margin:0 0 10px; }
-  .batch-lead b{ color:#f2b67a; }
+  .batch-lead b{ color:var(--warn-text); }
   .batch-bar{ display:flex; height:14px; border-radius:7px; overflow:hidden; background:var(--panel-alt); margin:0 0 10px; }
   .batch-bar span{ display:block; height:100%; }
   .batch-bar span + span{ box-shadow:inset 1px 0 0 rgba(0,0,0,.35); }
@@ -277,19 +290,19 @@
   .trust-bar span + span{ box-shadow:inset 1px 0 0 rgba(0,0,0,.35); }
   .trust-text{ font-size:0.82rem; color:var(--muted); line-height:1.6; margin:0 0 18px; }
   .trust-text b{ color:var(--text); }
-  .trust-text .warn{ color:#f0b57c; }
+  .trust-text .warn{ color:var(--warn-text); }
 
   /* ---------- ภาพตัวอย่าง ---------- */
   .samples{ margin:14px 0 2px; }
-  .samples-head{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:13px; color:var(--muted); margin-bottom:8px; }
+  .samples-head{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:0.8125rem; color:var(--muted); margin-bottom:8px; }
   .samples-head b{ color:var(--text); font-weight:600; }
   .samples-row{ display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
   .sample-btn{ flex:0 0 auto; width:78px; padding:0; border:1px solid var(--hairline); border-radius:8px; background:var(--panel-alt); cursor:pointer; overflow:hidden; color:inherit; font:inherit; text-align:center; }
   .sample-btn img{ display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#000; }
-  .sample-btn span{ display:block; font-size:11px; line-height:1.3; padding:4px 4px 5px; color:var(--muted); }
+  .sample-btn span{ display:block; font-size:0.69rem; line-height:1.3; padding:4px 4px 5px; color:var(--muted); }
   .sample-btn:hover, .sample-btn:focus-visible{ border-color:var(--teal); }
   .sample-btn:disabled{ opacity:.5; cursor:wait; }
-  .sample-credit{ font-size:12px; color:var(--muted); margin:6px 0 0; line-height:1.5; }
+  .sample-credit{ font-size:0.75rem; color:var(--muted); margin:6px 0 0; line-height:1.5; }
   .sample-credit a{ color:inherit; }
 
   /* ---------- แถบโหลดโมเดล ---------- */
@@ -385,11 +398,12 @@
     font-size:0.72rem; color:var(--amber); text-align:center; padding-top:3px;
   }
   .verdict{ border-radius:8px; padding:10px 12px; font-size:0.85rem; margin-bottom:18px; }
-  .verdict.refer{ background:rgba(224,149,74,0.12); border:1px solid rgba(224,149,74,0.45); color:#f0b57c; }
+  .verdict.refer{ background:rgba(224,149,74,0.12); border:1px solid rgba(224,149,74,0.45); color:var(--warn-text); }
   .verdict.keep{ background:var(--panel-alt); border:1px solid var(--hairline); color:var(--muted); }
 
   /* ---------- ประวัติภาพรอบนี้ ---------- */
-  .history-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+  .history-head{ display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:2px 10px; margin-bottom:10px; }
+  .history-head h3{ white-space:nowrap; }
   .history-head h3{ margin:0; font-size:0.9rem; font-weight:600; }
   .history-head span{ font-size:0.75rem; color:var(--muted); }
   .history{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
@@ -441,13 +455,13 @@
   /* ---------- โหมดภาพเดียว / 2 ตา ---------- */
   .mode-switch{ display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; padding:4px; border-radius:9px; background:var(--panel-alt); border:1px solid var(--hairline); margin-bottom:14px; }
   .mode-btn{ border:none; background:transparent; color:var(--muted); font-family:inherit; font-size:0.82rem; padding:8px; border-radius:6px; cursor:pointer; }
-  .mode-btn.on{ background:var(--teal); color:#0d1613; font-weight:600; }
+  .mode-btn.on{ background:var(--teal); color:var(--on-accent); font-weight:600; }
   .eye-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .eye-slot{ display:flex; flex-direction:column; gap:6px; padding:0; border:none; background:none; color:inherit; font-family:inherit; cursor:pointer; text-align:left; }
   .eye-label{ font-size:0.8rem; font-weight:600; }
   .eye-drop{
     position:relative; display:flex; align-items:center; justify-content:center; aspect-ratio:1 / 1; overflow:hidden;
-    border:1.5px dashed var(--hairline); border-radius:8px; background:#000; transition:border-color .2s;
+    border:1.5px dashed var(--hairline); border-radius:8px; background:var(--dz-bg); transition:border-color .2s;
   }
   .eye-slot:hover .eye-drop, .eye-slot.drag .eye-drop{ border-color:var(--teal); }
   .eye-slot.filled .eye-drop{ border-style:solid; }
@@ -474,7 +488,7 @@
   .result-actions{ display:flex; justify-content:flex-end; margin-top:16px; }
   .hitem .eye-tag{
     position:absolute; right:4px; top:4px; font-family:'Space Grotesk', sans-serif; font-size:0.65rem; font-weight:700;
-    padding:0 5px; border-radius:5px; background:rgba(13,22,19,0.85); color:var(--text);
+    padding:0 5px; border-radius:5px; background:rgba(13,22,19,0.85); color:#eef5f1;
   }
 
   /* ---------- รายงานสำหรับพิมพ์ / PDF ---------- */
@@ -507,22 +521,25 @@
   .risk{ border-radius:10px; padding:14px 16px; margin-bottom:18px; border:1px solid var(--hairline); background:var(--panel-alt); }
   .risk-head{ display:flex; align-items:center; gap:10px; font-size:1rem; }
   .risk-dot{ width:12px; height:12px; border-radius:50%; flex:none; }
-  .risk-meter{ position:relative; height:8px; border-radius:4px; background:rgba(255,255,255,0.06); margin:12px 0 6px; }
+  .risk-meter{ position:relative; height:8px; border-radius:4px; background:var(--meter-bg); margin:12px 0 6px; }
   .risk-fill{ height:100%; border-radius:4px; }
   .risk-th{ position:absolute; top:-4px; width:2px; height:16px; background:var(--text); opacity:0.7; }
   .risk-meta{ font-size:0.78rem; color:var(--muted); }
   .risk-meta b{ color:var(--text); font-family:'Space Grotesk', sans-serif; }
   .risk p{ margin:8px 0 0; font-size:0.84rem; line-height:1.6; }
   .risk p.risk-extra{ font-size:0.78rem; color:var(--muted); }
-  .risk-refer{ border-color:rgba(224,149,74,0.55); background:rgba(224,149,74,0.10); }
-  .risk-refer .risk-dot, .risk-refer .risk-fill{ background:var(--amber); }
-  .risk-refer .risk-head b{ color:#f2b67a; }
-  .risk-watch{ border-color:rgba(184,163,79,0.55); background:rgba(184,163,79,0.10); }
-  .risk-watch .risk-dot, .risk-watch .risk-fill{ background:#c9b45a; }
-  .risk-watch .risk-head b{ color:#ddc874; }
-  .risk-normal{ border-color:rgba(123,201,160,0.45); background:rgba(123,201,160,0.08); }
-  .risk-normal .risk-dot, .risk-normal .risk-fill{ background:var(--mint); }
-  .risk-normal .risk-head b{ color:var(--mint); }
+  .risk-refer{ border-color:rgba(224,149,74,0.55); background:rgba(224,149,74,0.10);
+    border-color:color-mix(in srgb, var(--st-refer) 60%, transparent); background:color-mix(in srgb, var(--st-refer) 11%, transparent); }
+  .risk-refer .risk-dot, .risk-refer .risk-fill{ background:var(--st-refer); }
+  .risk-refer .risk-head b{ color:var(--warn-text); }
+  .risk-watch{ border-color:rgba(184,163,79,0.55); background:rgba(184,163,79,0.10);
+    border-color:color-mix(in srgb, var(--st-watch) 60%, transparent); background:color-mix(in srgb, var(--st-watch) 11%, transparent); }
+  .risk-watch .risk-dot, .risk-watch .risk-fill{ background:var(--st-watch); }
+  .risk-watch .risk-head b{ color:var(--watch-text); }
+  .risk-normal{ border-color:rgba(123,201,160,0.45); background:rgba(123,201,160,0.08);
+    border-color:color-mix(in srgb, var(--st-normal) 50%, transparent); background:color-mix(in srgb, var(--st-normal) 9%, transparent); }
+  .risk-normal .risk-dot, .risk-normal .risk-fill{ background:var(--st-normal); }
+  .risk-normal .risk-head b{ color:var(--ok-text); }
 
   /* ---------- heatmap ---------- */
   .cam-wrap{ display:grid; grid-template-columns:minmax(0, 320px) 1fr; gap:16px; align-items:start; }
@@ -550,7 +567,96 @@
     .qc-tip{ grid-column:2; }
     .history-head{ flex-direction:column; gap:2px; }
   }
+
+  /* ---------- การแสดงผล: ธีม ขนาดตัวอักษร ความหนา ระยะห่าง สี และภาพเคลื่อนไหว ---------- */
+  html[data-theme="light"]{
+    --bg-deep:#edf2f0; --panel:#ffffff; --panel-alt:#f3f7f5; --hairline:#cfdad5;
+    --teal:#22786a; --teal-dim:#a7cec6; --amber:#ad5a12; --coral:#b93a24; --mint:#1f7449;
+    --text:#111d18; --muted:#4c5f58; --muted-strong:#26352f;
+    --on-accent:#ffffff; --accent-press:#1a5f54; --warn-text:#9c4f0c; --watch-text:#6e5d08; --ok-text:#1f7449;
+    --meter-bg:rgba(0,0,0,0.08); --dz-bg:#f6f9f8; --focus-ring:#1858a8;
+    --c0:#1d7466; --c1:#3a7a4a; --c2:#7a6810; --c3:#a0520e; --c4:#a3262a;
+    --st-normal:#52b384; --st-unknown:#8fa0ae;
+  }
+  html[data-theme="contrast"]{
+    --bg-deep:#000; --panel:#000; --panel-alt:#101010; --hairline:#a8a8a8;
+    --teal:#ffd400; --teal-dim:#6b5a00; --amber:#ffa94d; --coral:#ff7a66; --mint:#6af2b0;
+    --text:#ffffff; --muted:#e8e8e8; --muted-strong:#ffffff;
+    --on-accent:#000000; --accent-press:#e0ba00; --warn-text:#ffc078; --watch-text:#ffe066; --ok-text:#6af2b0;
+    --meter-bg:rgba(255,255,255,0.22); --dz-bg:#000; --focus-ring:#00e5ff;
+    --c0:#62f0da; --c1:#a8f29a; --c2:#ffe066; --c3:#ffb366; --c4:#ff8a80;
+    --st-refer:#ffa94d; --st-unknown:#d0d8e0; --st-watch:#ffe066; --st-invalid:#9e9e9e; --st-error:#ff7a66; --st-normal:#6af2b0;
+  }
+  html[data-theme="contrast"] .card, html[data-theme="contrast"] .step, html[data-theme="contrast"] details.behind,
+  html[data-theme="contrast"] .risk, html[data-theme="contrast"] .ghost-btn, html[data-theme="contrast"] .note,
+  html[data-theme="contrast"] .mode-switch, html[data-theme="contrast"] .eye-tile{ border-width:2px; }
+  html[data-theme="contrast"] .link-btn{ text-decoration:underline; }
+  /* ชุดสีที่แยกได้สำหรับผู้ที่แยกสีแดง-เขียวได้ยาก (Okabe–Ito) */
+  html[data-cvd="1"]{
+    --st-refer:#E69F00; --st-watch:#F0E442; --st-normal:#56B4E9; --st-unknown:#bbbbbb; --st-invalid:#777777; --st-error:#CC79A7;
+    --ok-text:#56B4E9; --warn-text:#E69F00; --watch-text:#F0E442;
+  }
+  html[data-cvd="1"][data-theme="light"]{
+    --st-refer:#D55E00; --st-watch:#b89f00; --st-normal:#0072B2; --st-unknown:#8a8a8a; --st-invalid:#a0a0a0; --st-error:#AA4499;
+    --ok-text:#0062a0; --warn-text:#b14e00; --watch-text:#7a6900;
+  }
+  html[data-text="2"]{ font-size:115%; }
+  html[data-text="3"]{ font-size:130%; }
+  html[data-text="4"]{ font-size:150%; }
+  html[data-bold="1"] body{ font-weight:500; }
+  html[data-bold="1"]{ --muted:var(--muted-strong); }
+  html[data-spacing="1"] body{ line-height:1.95; letter-spacing:0.02em; word-spacing:0.1em; }
+  html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after{
+    animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important;
+  }
+  :focus-visible{ outline:3px solid var(--focus-ring); outline-offset:2px; }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+
+  /* หน้าต่างตั้งค่าการแสดงผล */
+  dialog.dlg{ border:1px solid var(--hairline); border-radius:12px; background:var(--panel); color:var(--text); padding:0;
+    width:min(500px, calc(100% - 24px)); max-height:calc(100% - 24px); overflow:auto; }
+  dialog.dlg[open]{ position:fixed; inset:0; margin:auto; z-index:50; }
+  dialog.dlg::backdrop{ background:rgba(0,0,0,0.6); }
+  .dlg form{ padding:18px 20px 16px; margin:0; }
+  .dlg-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
+  .dlg-head h2{ margin:0; font-size:1.1rem; }
+  .dlg fieldset{ border:none; padding:0; margin:0 0 14px; min-width:0; }
+  .dlg legend{ font-size:0.85rem; font-weight:600; margin-bottom:6px; padding:0; }
+  .seg{ display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+  .seg label{ position:relative; display:flex; align-items:center; justify-content:center; text-align:center; min-height:42px;
+    padding:6px 4px; border:1px solid var(--hairline); border-radius:8px; font-size:0.82rem; cursor:pointer; background:var(--panel-alt); line-height:1.25; }
+  .seg input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer; }
+  .seg label.on{ background:var(--teal); border-color:var(--teal); color:var(--on-accent); font-weight:600; }
+  .seg label:focus-within{ outline:3px solid var(--focus-ring); outline-offset:2px; }
+  .seg .sz2{ font-size:0.92rem; } .seg .sz3{ font-size:1.02rem; } .seg .sz4{ font-size:1.14rem; }
+  .tog{ display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-top:1px solid var(--hairline); font-size:0.88rem; cursor:pointer; }
+  .tog input{ width:20px; height:20px; margin:2px 0 0; accent-color:var(--teal); flex:none; }
+  .tog small{ display:block; color:var(--muted); font-size:0.75rem; margin-top:1px; }
+  .dlg-preview{ margin:12px 0 4px; padding:12px 14px; border-radius:8px; background:var(--panel-alt); border:1px solid var(--hairline); font-size:0.9rem; }
+  .dlg-preview .pv-head{ display:flex; align-items:center; gap:8px; font-weight:600; color:var(--warn-text); }
+  .dlg-preview .pv-dot{ width:11px; height:11px; border-radius:50%; background:var(--st-refer); flex:none; }
+  .dlg-preview .pv-sub{ display:block; color:var(--muted); font-size:0.8rem; margin-top:4px; }
+  .dlg-preview .pv-dots{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:8px; font-size:0.75rem; color:var(--muted); }
+  .dlg-preview .pv-dots i{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; }
+  .dlg-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:14px; gap:10px; }
+  .dlg-note{ font-size:0.72rem; color:var(--muted); margin:10px 0 0; }
+  button.primary.small{ width:auto; margin:0; padding:9px 24px; }
+  @media (max-width: 440px){ .seg{ grid-template-columns:repeat(2, 1fr); } }
 </style>
+<script>
+/* ใช้การตั้งค่าการแสดงผลที่บันทึกไว้ก่อนหน้าเว็บจะวาด จะได้ไม่กะพริบ (โค้ดเต็มอยู่ในสคริปต์หลัก) */
+(function(){
+  var s = {}, d = document.documentElement, mm = function(q){ return !!(window.matchMedia && matchMedia(q).matches); };
+  try { s = JSON.parse(localStorage.getItem('drscan-display') || '{}') || {}; } catch (e) {}
+  var t = s.theme || 'auto';
+  d.setAttribute('data-theme', t === 'auto' ? (mm('(prefers-color-scheme: light)') ? 'light' : 'dark') : t);
+  d.setAttribute('data-text', String(s.text || 1));
+  if (s.bold) d.setAttribute('data-bold', '1');
+  if (s.spacing) d.setAttribute('data-spacing', '1');
+  if (s.cvd) d.setAttribute('data-cvd', '1');
+  if (s.motion === 'reduce' || (s.motion !== 'full' && mm('(prefers-reduced-motion: reduce)'))) d.setAttribute('data-motion', 'reduce');
+})();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -561,6 +667,7 @@
       <div class="head-actions">
         <span class="pill hidden" id="offlinePill" title="โมเดลถูกเก็บไว้ในเครื่องแล้ว">● ใช้ออฟไลน์ได้</span>
         <button class="ghost-btn hidden" id="installBtn">ติดตั้งเป็นแอป</button>
+        <button class="ghost-btn" id="displayBtn" aria-haspopup="dialog" title="ธีม ขนาดตัวอักษร และสี"><b aria-hidden="true">Aa</b> การแสดงผล</button>
         <button class="ghost-btn" id="aboutLink">เกี่ยวกับโมเดล</button>
       </div>
     </div>
@@ -746,6 +853,42 @@
 </div>
 
 <div id="printArea" aria-hidden="true"></div>
+<div id="srStatus" class="sr-only" role="status" aria-live="polite"></div>
+
+<dialog class="dlg" id="displayDlg" aria-labelledby="displayTitle">
+  <form method="dialog" id="displayForm">
+    <div class="dlg-head"><h2 id="displayTitle">การแสดงผล</h2><button class="ghost-btn" value="close">ปิด</button></div>
+    <fieldset>
+      <legend>ธีม</legend>
+      <div class="seg">
+        <label><input type="radio" name="theme" value="auto">อัตโนมัติ</label>
+        <label><input type="radio" name="theme" value="dark">มืด</label>
+        <label><input type="radio" name="theme" value="light">สว่าง</label>
+        <label><input type="radio" name="theme" value="contrast">คอนทราสต์สูง</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>ขนาดตัวอักษร</legend>
+      <div class="seg">
+        <label><input type="radio" name="text" value="1">ปกติ</label>
+        <label class="sz2"><input type="radio" name="text" value="2">ใหญ่</label>
+        <label class="sz3"><input type="radio" name="text" value="3">ใหญ่มาก</label>
+        <label class="sz4"><input type="radio" name="text" value="4">ใหญ่ที่สุด</label>
+      </div>
+    </fieldset>
+    <label class="tog"><input type="checkbox" name="bold"><span>ตัวหนังสือหนาและเข้มขึ้น<small>ข้อความรองสีจางจะเข้มขึ้นด้วย</small></span></label>
+    <label class="tog"><input type="checkbox" name="spacing"><span>เพิ่มระยะห่างบรรทัดและตัวอักษร<small>อ่านต่อเนื่องได้ง่ายขึ้น</small></span></label>
+    <label class="tog"><input type="checkbox" name="cvd"><span>สีสำหรับผู้ที่แยกสีแดง-เขียวได้ยาก<small>ผลสรุปใช้สีส้ม เหลือง และฟ้าแทนสีส้ม-เขียว</small></span></label>
+    <label class="tog"><input type="checkbox" name="motion"><span>ลดภาพเคลื่อนไหว<small>ปิดแอนิเมชันและการเลื่อนหน้าแบบนุ่มนวล</small></span></label>
+    <div class="dlg-preview" aria-hidden="true">
+      <div class="pv-head"><span class="pv-dot"></span>ควรพบจักษุแพทย์</div>
+      <span class="pv-sub">ตัวอย่างข้อความรอง เช่น ความคมชัด 40.0 · เกณฑ์ ≥ 10</span>
+      <div class="pv-dots"><span><i style="background:var(--st-refer)"></i>ควรพบแพทย์</span><span><i style="background:var(--st-watch)"></i>เฝ้าระวัง</span><span><i style="background:var(--st-normal)"></i>ไม่พบสัญญาณชัดเจน</span><span><i style="background:var(--st-unknown)"></i>ประเมินไม่ได้</span></div>
+    </div>
+    <div class="dlg-foot"><button type="button" class="link-btn" id="displayReset">คืนค่าเริ่มต้น</button><button class="primary small" value="close">เสร็จ</button></div>
+    <p class="dlg-note">บันทึกไว้ในเบราว์เซอร์นี้ เปิดครั้งหน้าก็ยังใช้ค่าเดิม ถ้าต้องการใหญ่กว่านี้ ซูมเพิ่มได้ด้วย Ctrl และ + ของเบราว์เซอร์</p>
+  </form>
+</dialog>
 
 <script src="core.js"></script>
 <script>
@@ -928,7 +1071,7 @@ function updateAnalyzeBtn(){
 $('aboutLink').addEventListener('click', () => {
   const box = $('aboutBox');
   box.open = true;
-  box.scrollIntoView({ behavior:'smooth', block:'start' });
+  box.scrollIntoView({ behavior: smoothScroll(), block:'start' });
 });
 
 // ---------- ติดตั้งเป็นแอป / ใช้ออฟไลน์ ----------
@@ -963,7 +1106,7 @@ async function enableOffline(){
 
 guideToggle.addEventListener('click', () => {
   guideCard.classList.toggle('hidden');
-  if (!guideCard.classList.contains('hidden')) guideCard.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  if (!guideCard.classList.contains('hidden')) guideCard.scrollIntoView({ behavior: smoothScroll(), block:'nearest' });
 });
 
 function inHistory(url){ return history.some(h => h.url === url); }
@@ -1210,14 +1353,14 @@ function renderResult(h){
   scaleBox.innerHTML = ''; verdictBox.innerHTML = '';
   if (!a.isFundus) {
     resultLabel.textContent = 'ไม่ใช่ภาพจอประสาทตา';
-    resultLabel.style.color = '#a9b8c6';
+    resultLabel.style.color = 'var(--muted)';
     resultConf.textContent = '—';
     resultSub.textContent = 'ระบบนี้อ่านได้เฉพาะภาพถ่ายจอประสาทตาจากกล้อง fundus จึงไม่แสดงผลของโมเดล ถ้าแน่ใจว่าเป็นภาพ fundus ให้ดูรายละเอียดด้านล่าง';
     barList.classList.add('hidden');
     barTitle.classList.add('hidden');
   } else if (a.assessable) {
     resultLabel.textContent = CLASSES[topIdx].name;
-    resultLabel.style.color = CLASSES[topIdx].color;
+    resultLabel.style.color = `var(--c${topIdx})`;
     resultConf.textContent = (probs[topIdx]*100).toFixed(1) + '%';
     resultSub.textContent = CLASSES[topIdx].desc;
     barList.style.opacity = 1;
@@ -1225,7 +1368,7 @@ function renderResult(h){
     renderRisk(h);
   } else {
     resultLabel.textContent = 'ประเมินไม่ได้ — ควรให้แพทย์ตรวจ';
-    resultLabel.style.color = '#a9b8c6';
+    resultLabel.style.color = 'var(--muted)';
     resultConf.textContent = '?';
     resultSub.textContent = 'สาเหตุ: ' + a.reasons.join(' · ') +
       ' — ค่าด้านล่างเป็นเพียงผลดิบของโมเดล ห้ามใช้อ้างอิง';
@@ -1257,10 +1400,11 @@ function renderResult(h){
   $('timingLine').innerHTML = h.timings
     ? `วิเคราะห์เสร็จใน <b>${fmtSec(h.timings.wall)} วินาที</b> · ประมวลผลในเครื่องนี้ ภาพไม่ถูกส่งออกไป`
     : '';
+  announce(resultLabel.textContent + (h.a.isFundus && h.a.assessable ? ' · ' + statusOf(h).title : ''));
   renderTrust(h);
   renderBehind(h);
   renderCam(h);
-  if (window.matchMedia('(max-width: 899px)').matches) resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (window.matchMedia('(max-width: 899px)').matches) resultCard.scrollIntoView({ behavior: smoothScroll(), block: 'start' });
 }
 
 // ---------- ผลแบบนี้เคยถูกแค่ไหน: ระยะจริงของภาพที่โมเดลตอบแบบเดียวกัน (คอลัมน์ของ confusion matrix) ----------
@@ -1584,16 +1728,89 @@ async function initModel(){
   }
 }
 
+// ---------- การแสดงผล: ธีม ขนาดตัวอักษร ความหนา ระยะห่าง สี และภาพเคลื่อนไหว (บันทึกในเบราว์เซอร์นี้) ----------
+const DISPLAY_KEY = 'drscan-display';
+const DISPLAY_DEFAULT = { theme: 'auto', text: 1, bold: false, spacing: false, cvd: false, motion: 'auto' };
+let display = Object.assign({}, DISPLAY_DEFAULT);
+try { Object.assign(display, JSON.parse(localStorage.getItem(DISPLAY_KEY) || '{}') || {}); } catch (e) { /* เปิดแบบไม่มีที่เก็บข้อมูล */ }
+const mqLight = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+const mqMotion = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+const reduceMotion = () => display.motion === 'reduce' || (display.motion !== 'full' && !!(mqMotion && mqMotion.matches));
+const smoothScroll = () => reduceMotion() ? 'auto' : 'smooth';
+
+function applyDisplay(){
+  const d = document.documentElement;
+  d.dataset.theme = display.theme === 'auto' ? (mqLight && mqLight.matches ? 'light' : 'dark') : display.theme;
+  d.dataset.text = String(display.text);
+  const flag = (name, on) => on ? d.setAttribute(name, '1') : d.removeAttribute(name);
+  flag('data-bold', display.bold);
+  flag('data-spacing', display.spacing);
+  flag('data-cvd', display.cvd);
+  if (reduceMotion()) d.setAttribute('data-motion', 'reduce'); else d.removeAttribute('data-motion');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = getComputedStyle(d).getPropertyValue('--bg-deep').trim() || '#0d1613';
+}
+function saveDisplay(){ try { localStorage.setItem(DISPLAY_KEY, JSON.stringify(display)); } catch (e) { /* บันทึกไม่ได้ก็ใช้ได้เฉพาะรอบนี้ */ } }
+function syncDisplayForm(){
+  const f = $('displayForm');
+  f.querySelectorAll('input[name="theme"]').forEach(i => { i.checked = i.value === display.theme; });
+  f.querySelectorAll('input[name="text"]').forEach(i => { i.checked = Number(i.value) === Number(display.text); });
+  f.elements.bold.checked = !!display.bold;
+  f.elements.spacing.checked = !!display.spacing;
+  f.elements.cvd.checked = !!display.cvd;
+  f.elements.motion.checked = reduceMotion();
+  f.querySelectorAll('.seg label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+}
+[mqLight, mqMotion].forEach(mq => {
+  if (!mq) return;
+  const onChange = () => { applyDisplay(); syncDisplayForm(); };
+  if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+});
+$('displayForm').addEventListener('change', e => {
+  const f = $('displayForm'), t = e.target;
+  if (t.name === 'theme') display.theme = t.value;
+  else if (t.name === 'text') display.text = Number(t.value);
+  else if (t.name === 'motion') display.motion = t.checked ? 'reduce' : 'full';
+  else if (t.name in display) display[t.name] = t.checked;
+  applyDisplay();
+  saveDisplay();
+  syncDisplayForm();
+});
+$('displayReset').addEventListener('click', () => {
+  display = Object.assign({}, DISPLAY_DEFAULT);
+  try { localStorage.removeItem(DISPLAY_KEY); } catch (e) { /* ไม่มีอะไรให้ลบ */ }
+  applyDisplay();
+  syncDisplayForm();
+});
+$('displayBtn').addEventListener('click', () => {
+  syncDisplayForm();
+  const dlg = $('displayDlg');
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+});
+$('displayDlg').addEventListener('close', () => $('displayBtn').focus());
+$('displayForm').addEventListener('submit', e => {   // เบราว์เซอร์เก่าที่ไม่มี dialog: ปิดเองแทนการส่งฟอร์ม
+  const dlg = $('displayDlg');
+  if (typeof dlg.close !== 'function') { e.preventDefault(); dlg.removeAttribute('open'); }
+});
+applyDisplay();
+
+/** ประกาศผลให้โปรแกรมอ่านหน้าจอ (ผู้ใช้ที่มองเห็นไม่ชัด) */
+function announce(text){
+  const el = $('srStatus');
+  el.textContent = '';
+  setTimeout(() => { el.textContent = text; }, 60);
+}
+
 // ---------- หลายภาพ: คัดกรองหลายภาพต่อกัน สรุปเป็นตาราง ส่งออก CSV และเทียบกับเฉลยได้ ----------
 const MAX_BATCH = 1000;      // ภาพสูงสุดต่อรอบ
 const BATCH_DETAIL = 100;    // เก็บภาพที่โมเดลเห็น (ใช้วาด heatmap) ไว้กี่ภาพแรก ที่เหลือเก็บเฉพาะผล เพื่อประหยัดหน่วยความจำ
 const ST = {
-  refer:   { label: 'ควรพบจักษุแพทย์',     color: '#e0954a', rank: 5 },
-  unknown: { label: 'ประเมินไม่ได้',         color: '#a9b8c6', rank: 4 },
-  watch:   { label: 'เฝ้าระวัง',             color: '#c9b45a', rank: 3 },
-  invalid: { label: 'ไม่ใช่ภาพจอประสาทตา',  color: '#5d6d67', rank: 2 },
-  error:   { label: 'เปิดไฟล์ไม่ได้',        color: '#d9614a', rank: 1 },
-  normal:  { label: 'ไม่พบสัญญาณชัดเจน',    color: '#7bc9a0', rank: 0 },
+  refer:   { label: 'ควรพบจักษุแพทย์',     color: 'var(--st-refer)', rank: 5 },
+  unknown: { label: 'ประเมินไม่ได้',         color: 'var(--st-unknown)', rank: 4 },
+  watch:   { label: 'เฝ้าระวัง',             color: 'var(--st-watch)', rank: 3 },
+  invalid: { label: 'ไม่ใช่ภาพจอประสาทตา',  color: 'var(--st-invalid)', rank: 2 },
+  error:   { label: 'เปิดไฟล์ไม่ได้',        color: 'var(--st-error)', rank: 1 },
+  normal:  { label: 'ไม่พบสัญญาณชัดเจน',    color: 'var(--st-normal)', rank: 0 },
 };
 const ST_ORDER = ['refer', 'unknown', 'watch', 'normal', 'invalid', 'error'];
 let batchFiles = [];          // ไฟล์ที่เลือกไว้ รอวิเคราะห์
@@ -1742,6 +1959,8 @@ async function runBatch(){
     $('batchProgress').classList.add('hidden');
     $('batchTrack').classList.add('hidden');
     renderBatch();
+    const cs = countStatus(run.entries);
+    announce(`วิเคราะห์เสร็จ ${run.entries.length} ภาพ ควรให้แพทย์ดู ${cs.refer + cs.unknown} ภาพ`);
     setStep(3);
   }
 }
@@ -1822,7 +2041,7 @@ $('batchTable').addEventListener('click', e => {
   showEntry(h);
   $('batchTable').querySelectorAll('tr.active').forEach(r => r.classList.remove('active'));
   tr.classList.add('active');
-  resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  resultCard.scrollIntoView({ behavior: smoothScroll(), block: 'start' });
 });
 $('batchSort').addEventListener('change', e => { batchSort = e.target.value; renderBatchTable(); });
 $('batchOnlyFlagged').addEventListener('change', e => { batchOnlyFlagged = e.target.checked; renderBatchTable(); });
@@ -1919,7 +2138,7 @@ $('truthInput').addEventListener('change', async e => {
   batchRun.truth = map;
   batchRun.truthName = f.name;
   renderBatch();
-  $('batchEval').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('batchEval').scrollIntoView({ behavior: smoothScroll(), block: 'start' });
 });
 
 // ----- ส่งออก -----
