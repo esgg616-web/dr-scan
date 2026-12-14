@@ -88,6 +88,17 @@ def test_configs():
     assert re.search(r"const MODEL_VERSION = '[^']+';", sw)
 
 
+def test_model_matches_config():
+    """model.onnx กับ model_config.json ต้องมาจากการ export ครั้งเดียวกัน (อัปโหลดครบคู่)"""
+    import hashlib
+    cfg = json.loads((ROOT / "model_config.json").read_text(encoding="utf-8"))
+    want = cfg.get("model_sha256")
+    assert want, "model_config.json ไม่มี model_sha256 ใช้ไฟล์จาก export_onnx_v2.py"
+    got = hashlib.sha256((ROOT / "model.onnx").read_bytes()).hexdigest()
+    assert got == want, ("model.onnx ไม่ตรงกับ model_config.json: อัปโหลด model.onnx และ model_config.json "
+                         "จากโฟลเดอร์ web_v2 ชุดเดียวกันพร้อมกัน")
+
+
 def test_samples():
     data = json.loads((ROOT / "samples" / "samples.json").read_text(encoding="utf-8"))
     for s in data["samples"]:

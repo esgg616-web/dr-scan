@@ -80,6 +80,7 @@ def test_single_image(page, tmp_path):
     page.wait_for_selector("#resultCard:not(.hidden)", timeout=60000)
     assert page.inner_text("#resultLabel").strip()
     assert page.locator("#barList .bar-row").count() == 5
+    assert page.evaluate("Engine.info().integrity") == "ok"  # model.onnx ตรงกับรหัสใน model_config.json
     assert not page.errors
 
 

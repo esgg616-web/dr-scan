@@ -239,6 +239,9 @@
   .note b{color:var(--text);}
 
   .model-status{margin-top:10px; font-size:0.8rem; color:var(--muted); text-align:center;}
+  .model-status.warn{color:var(--warn-text); font-weight:600;}
+  .model-id{font-size:0.78rem; color:var(--muted); margin:4px 0 0;}
+  .model-id .bad{color:var(--coral);}
   .hidden{display:none;}
 
   /* ---------- หลายภาพ ---------- */
@@ -1621,6 +1624,7 @@ function renderBehind(h){
           <p style="margin:0">ย่อเป็น ${h.size}×${h.size} พิกเซลด้วยวิธีเดียวกับตอนเทรน (ตรงกับ Python ทุกพิกเซล) แล้วปรับค่าสีตามค่าเฉลี่ยของ ImageNet ภาพซ้ายคือสิ่งที่โมเดลเห็นจริง</p></div></li>
       <li><div class="ph"><b>4. โมเดล EfficientNet-B0</b><span class="ms">${ms(T.model)}</span></div>
         <p>พารามิเตอร์ ${params}ตัว · ไฟล์ ${info.model_mb || '—'} MB · ได้ค่าดิบ (logits) 5 ค่า แล้วแปลงด้วย softmax เป็นความน่าจะเป็น</p>
+        ${info.sha256 ? `<p class="model-id">รหัสไฟล์โมเดล (SHA-256) <span class="num">${info.sha256.slice(0, 12)}</span> ${info.integrity === 'mismatch' ? '<span class="bad">ไม่ตรงกับ model_config.json ✗</span>' : info.integrity === 'unchecked' ? '' : '· ตรงกับไฟล์ที่ export ✓'}</p>` : ''}
         <div class="kv">
           <span>logits</span><span class="logits">[${h.logits.map(v => v.toFixed(2)).join(', ')}]</span>
           <span>ความน่าจะเป็นสูงสุด</span><span>${CLASSES[h.topIdx].short} ${(h.probs[h.topIdx] * 100).toFixed(1)}%</span>
@@ -1876,7 +1880,11 @@ async function initModel(){
       }
     });
     modelReady = true;
-    modelStatus.textContent = 'โมเดลพร้อมใช้งาน';
+    const mi = Engine.info();
+    modelStatus.textContent = mi.integrity === 'mismatch'
+      ? '⚠ ไฟล์โมเดลไม่ตรงกับ model_config.json ผลอาจไม่ตรงกับตัวเลขในหน้านี้ ถ้าเพิ่งอัปโหลดไฟล์ใหม่ รอ 2–3 นาทีแล้วรีเฟรช'
+      : 'โมเดลพร้อมใช้งาน' + (mi.integrity === 'reloaded' ? ' (อัปเดตเป็นเวอร์ชันล่าสุดแล้ว)' : '');
+    modelStatus.classList.toggle('warn', mi.integrity === 'mismatch');
     loadTrack.classList.add('hidden');
     updateAnalyzeBtn();
     enableOffline();

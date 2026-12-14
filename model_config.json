@@ -1,1 +1,1 @@
-{"img_size": 320, "arch": "EfficientNet-B0", "params": 3992945, "trained_on": "APTOS 2019 (train 2,929 / val 733)"}
+{"img_size": 320, "arch": "EfficientNet-B0", "params": 3992945, "trained_on": "APTOS 2019 (train 2,929 / val 733)", "model_sha256": "28278b1d6305d29105d14e5fb93fc9b3921cfd6606aaf2727bcb05b13538bc71"}
