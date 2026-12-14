@@ -100,10 +100,10 @@ def test_samples():
 
 def test_scripts_parse(tmp_path):
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    m = re.search(r"<script>([\s\S]*)</script>\s*</body>", html)
-    assert m, "ไม่พบสคริปต์หลักใน index.html"
+    blocks = re.findall(r"<script>([\s\S]*?)</script>", html)
+    assert blocks, "ไม่พบสคริปต์ใน index.html"
     page = tmp_path / "page.js"
-    page.write_text("new Function(" + json.dumps(m.group(1)) + ");", encoding="utf-8")
+    page.write_text("".join("new Function(" + json.dumps(b) + ");\n" for b in blocks), encoding="utf-8")
     subprocess.run(["node", str(page)], check=True)
     for f in ["core.js", "engine.js", "worker.js", "sw.js"]:
         subprocess.run(["node", "--check", str(ROOT / f)], check=True)
