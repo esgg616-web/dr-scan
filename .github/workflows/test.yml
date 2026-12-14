@@ -15,4 +15,7 @@ jobs:
           node-version: "20"
       - run: pip install pillow numpy onnx onnxruntime pytest playwright matplotlib
       - run: python -m playwright install --with-deps chromium
+      - run: npm install --prefix "$RUNNER_TEMP/axe" axe-core@4
       - run: pytest -q tests
+        env:
+          AXE_JS: ${{ runner.temp }}/axe/node_modules/axe-core/axe.min.js
