@@ -234,3 +234,32 @@ def test_model_stats_file():
     s = json.loads(p.read_text(encoding="utf-8"))
     assert valid_stats(s), "model_stats.json รูปแบบไม่ถูกต้อง"
     assert s["model_sha256"] == cfg["model_sha256"], "model_stats.json เป็นของโมเดลอื่น อัปโหลดจาก web_v2 ชุดเดียวกัน"
+
+
+def test_calibration(tmp_path):
+    """calibration.py ต้องหา temperature ได้ใกล้ค่าจริงจากข้อมูลจำลองที่มั่นใจเกินจริง 2 เท่า และ ECE ต้องลดลง"""
+    pytest.importorskip("matplotlib")
+    rng = np.random.default_rng(1)
+    out = tmp_path / "stats_output_v2"
+    out.mkdir()
+    for split, n in (("val", 550), ("test", 549)):
+        z = rng.normal(0, 1.3, (n, 5)) + np.array([1.5, 0, 0.6, -0.5, -0.2])
+        pc = np.exp(z - z.max(1, keepdims=True))
+        pc /= pc.sum(1, keepdims=True)
+        y = [int(rng.choice(5, p=r)) for r in pc]
+        po = np.exp(2 * z - (2 * z).max(1, keepdims=True))
+        po /= po.sum(1, keepdims=True)
+        rows = ["file,true,p0,p1,p2,p3,p4"] + [f"i{i}.png,{t}," + ",".join(f"{v:.6f}" for v in r)
+                                              for i, (t, r) in enumerate(zip(y, po))]
+        (out / f"{split}_probs.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    r = subprocess.run([sys.executable, str(ROOT / "training" / "calibration.py"), "--out", str(out)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    res = json.loads((out / "calibration.json").read_text(encoding="utf-8"))
+    assert 1.6 < res["temperature"] < 2.5
+    t = res["test"]
+    assert t["after_temperature"]["ece_top"] < t["before"]["ece_top"]
+    assert t["after_temperature"]["ece_refer"] < t["before"]["ece_refer"]
+    assert t["after_temperature"]["accuracy"] == t["before"]["accuracy"]   # temperature ไม่เปลี่ยนระยะที่ทาย
+    for split in ("val", "test"):
+        assert Image.open(out / "figures" / f"calibration_{split}.png").width > 600
