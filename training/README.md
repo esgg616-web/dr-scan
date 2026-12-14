@@ -36,6 +36,7 @@
 ## สคริปต์อื่น
 
 - `compare_web.py`: เทียบผลจากแท็บ "หลายภาพ" บนเว็บกับผลจาก Python ของภาพชุดเดียวกัน
+- `check_heatmap.py`: ตรวจว่า heatmap ชี้ตรงรอยโรคแค่ไหน ด้วยภาพ 81 ภาพที่ผู้เชี่ยวชาญวาดขอบรอยโรคไว้ (ชุด Segmentation ของ IDRiD, CC BY 4.0 ดาวน์โหลดจาก https://zenodo.org/records/17615903 หรือ https://doi.org/10.21227/H25W98) รัน `python training\check_heatmap.py <โฟลเดอร์ที่แตกไฟล์> --model <model.onnx จาก GitHub>` ได้ตัวเลขสรุป และภาพตัวอย่างในโฟลเดอร์ `heatmap_check`
 - `calibrate_fundus.py`: ตรวจเกณฑ์ของด่าน "เป็นภาพจอประสาทตาหรือไม่" กับภาพจริง เช่น `python training\calibrate_fundus.py data3\val meow notfundus`
 - `add_cam_output.py`: เพิ่มผลลัพธ์ heatmap ให้ไฟล์ ONNX ที่มีอยู่แล้ว (`export_onnx_v2.py` เรียกใช้ให้อัตโนมัติ)
 - `dr_common.py`: ส่วนที่สคริปต์อื่นใช้ร่วมกัน (โมเดล การเตรียมภาพที่ตรงกับเว็บ การอ่านข้อมูล)

@@ -540,6 +540,8 @@
   .cam-legend{ display:flex; align-items:center; gap:8px; font-size:0.72rem; color:var(--muted); margin:4px 0 10px; }
   .cam-legend i{ flex:1; height:8px; border-radius:4px; background:linear-gradient(90deg, rgba(40,90,255,0.6), #28dcdc, #ffe63c, #f02828); }
   .cam-note{ font-size:0.75rem; color:var(--muted); line-height:1.55; margin:0; }
+  .behind #camBox{ margin-top:6px; padding:14px 14px 14px; border-top:1px solid var(--hairline); }
+  .cam-note b{ color:var(--text); font-weight:600; }
 
   /* มือถือ: ค่าที่วัดได้ของแต่ละด่านลงไปอยู่ใต้ชื่อด่าน จะได้ไม่บีบชื่อ */
   @media (max-width: 520px){
@@ -704,26 +706,25 @@
           <p class="trust-text" id="trustText"></p>
         </div>
 
-        <div id="camBox" class="hidden">
-          <div class="section-title">AI ดูตรงไหน (heatmap)</div>
-          <div class="cam-wrap">
-            <canvas id="camCanvas" width="320" height="320" aria-label="ภาพที่โมเดลเห็นพร้อม heatmap"></canvas>
-            <div class="cam-side">
-              <div class="cam-chips" id="camChips"></div>
-              <label class="cam-ctl"><input type="checkbox" id="camToggle" checked> แสดง heatmap</label>
-              <label class="cam-ctl">ความเข้ม <input type="range" id="camOpacity" min="0" max="100" value="65"></label>
-              <div class="cam-legend"><span>น้อย</span><i></i><span>มาก</span></div>
-              <p class="cam-note">สีบอกบริเวณที่หนุนให้โมเดลเลือกระยะที่เลือกไว้มากกว่าระยะอื่น (Class Activation Map) ถ้าแทบไม่มีสี แปลว่าไม่มีบริเวณไหนหนุนระยะนั้น ใช้ดูว่าโมเดลสนใจส่วนไหนของภาพ ไม่ได้แปลว่าตรงนั้นเป็นรอยโรคเสมอ และความละเอียดจริงมีเพียง 10×10 ช่อง</p>
-            </div>
-          </div>
-        </div>
-
         <div class="section-title">ตรวจคุณภาพภาพ</div>
         <div id="qcList"></div>
 
         <details class="behind" id="behindBox">
-          <summary>เบื้องหลังการทำงานของภาพนี้</summary>
+          <summary>เบื้องหลังการทำงานของภาพนี้ และ heatmap</summary>
           <div id="behindBody"></div>
+          <div id="camBox" class="hidden">
+            <div class="section-title">บริเวณที่มีผลต่อการตัดสินของโมเดล (heatmap)</div>
+            <div class="cam-wrap">
+              <canvas id="camCanvas" width="320" height="320" aria-label="ภาพที่โมเดลเห็นพร้อม heatmap"></canvas>
+              <div class="cam-side">
+                <div class="cam-chips" id="camChips"></div>
+                <label class="cam-ctl"><input type="checkbox" id="camToggle" checked> แสดง heatmap</label>
+                <label class="cam-ctl">ความเข้ม <input type="range" id="camOpacity" min="0" max="100" value="65"></label>
+                <div class="cam-legend"><span>น้อย</span><i></i><span>มาก</span></div>
+                <p class="cam-note">สีบอกบริเวณที่หนุนให้โมเดลเลือกระยะที่เลือกไว้มากกว่าระยะอื่น (Class Activation Map) ถ้าแทบไม่มีสี แปลว่าไม่มีบริเวณไหนหนุนระยะนั้น ความละเอียดจริงมีเพียง 10×10 ช่อง สีที่ดูเนียนเป็นการเกลี่ยเพื่อให้ดูง่าย <b>สีไม่ได้บอกตำแหน่งรอยโรค</b> และยังไม่ได้ตรวจกับภาพที่แพทย์ระบุตำแหน่งรอยโรค จึงใช้ดูการทำงานของโมเดลเท่านั้น</p>
+              </div>
+            </div>
+          </div>
         </details>
 
         <div class="result-actions">
@@ -1342,12 +1343,6 @@ function reportEyeHtml(h){
   const st = statusOf(h);
   const ok = h.a.isFundus && h.a.assessable;
   const title = h.eye ? `${EYE_NAME[h.eye]} (${h.eye})` : 'ภาพที่ตรวจ';
-  let camUrl = '';
-  if (h.cam && h.input && ok) {
-    const c = document.createElement('canvas');
-    drawCamTo(c, h, h.topIdx, true, 0.65);
-    camUrl = c.toDataURL('image/png');
-  }
   const gradeLine = ok ? `${CLASSES[h.topIdx].name} (${(h.probs[h.topIdx] * 100).toFixed(1)}%)`
     : (h.a.isFundus ? 'ประเมินไม่ได้ — ควรให้แพทย์ตรวจ' : 'ไม่ใช่ภาพจอประสาทตา');
   const riskLine = ok ? `${st.title} · โอกาสอยู่ในกลุ่มระยะ 2–4 ${(st.pRefer * 100).toFixed(0)}%` : 'สาเหตุ: ' + h.a.reasons.join(' · ');
@@ -1355,7 +1350,7 @@ function reportEyeHtml(h){
   const qcRows = h.a.checks.map(c => `<tr><td>${c.ok ? '✓' : '✗'} ${c.label}</td><td>${c.value} (เกณฑ์ ${c.need})</td></tr>`).join('');
   return `<div class="rp-eye ${ok ? 'rp-risk-' + st.key : ''}">
       <div class="rp-imgs"><img src="${h.url}" alt=""><div class="cap">${h.sample ? 'ภาพตัวอย่าง: ' + escHtml(sampleCreditText(h.sample)) : 'ภาพที่อัปโหลด'}</div>
-        ${camUrl ? `<img src="${camUrl}" alt=""><div class="cap">heatmap ของ${CLASSES[h.topIdx].short}</div>` : ''}</div>
+</div>
       <div><h2>${title}</h2><div><b>${gradeLine}</b></div><div>${riskLine}</div>
         <table>${ok ? probRows : ''}${qcRows}</table></div>
     </div>`;
@@ -1423,7 +1418,7 @@ function drawCam(){
   drawCamTo($('camCanvas'), camEntry, camClass, $('camToggle').checked, $('camOpacity').value / 100);
 }
 
-/** วาดภาพที่โมเดลเห็น (+ heatmap ของระยะ cls) ลง canvas ใช้ทั้งบนหน้าเว็บและในรายงาน PDF */
+/** วาดภาพที่โมเดลเห็น (+ heatmap ของระยะ cls) ลง canvas (แสดงในแผงเบื้องหลังเท่านั้น ไม่ใส่ในรายงาน PDF) */
 function drawCamTo(canvas, h, cls, show, alpha){
   const S = h.size;
   canvas.width = S; canvas.height = S;
