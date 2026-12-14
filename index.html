@@ -500,6 +500,8 @@
     #printArea{ display:block; font-family:'IBM Plex Sans Thai', sans-serif; color:#111; font-size:10.5pt; line-height:1.5; }
   }
   .rp-head{ display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #2e7a6d; padding-bottom:6px; margin-bottom:10px; }
+  .rp-fill{ display:flex; flex-wrap:wrap; gap:6px 22px; font-size:10pt; margin:2px 0 10px; color:#222; }
+  .rp-fill small{ flex-basis:100%; font-size:7.5pt; color:#666; }
   .rp-head h1{ font-size:16pt; margin:0; color:#2e7a6d; }
   .rp-head div{ font-size:9pt; color:#444; text-align:right; }
   .rp-overall{ border:1.5px solid #999; border-radius:6px; padding:8px 10px; margin-bottom:10px; }
@@ -654,6 +656,19 @@
   dialog.dlg[open]{ position:fixed; inset:0; margin:auto; z-index:50; }
   dialog.dlg::backdrop{ background:rgba(0,0,0,0.6); }
   .dlg form{ padding:18px 20px 16px; margin:0; }
+  dialog.dlg.wide{ width:min(760px, calc(100% - 24px)); }
+  .help h3{ font-size:0.95rem; margin:18px 0 6px; color:var(--teal); }
+  .help h3:first-of-type{ margin-top:4px; }
+  .help p, .help li{ font-size:0.86rem; line-height:1.65; }
+  .help p{ margin:0 0 6px; }
+  .help ul, .help ol{ margin:0 0 6px; padding-left:1.3em; }
+  .help li{ margin-bottom:3px; }
+  .help table{ border-collapse:collapse; width:100%; font-size:0.82rem; margin:4px 0 8px; }
+  .help th, .help td{ border-bottom:1px solid var(--hairline); padding:5px 6px; text-align:left; vertical-align:top; }
+  .help th{ color:var(--muted); font-weight:500; white-space:nowrap; }
+  .help .st{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+  .help kbd{ font-family:'Space Grotesk', sans-serif; font-size:0.78rem; border:1px solid var(--hairline); border-bottom-width:2px; border-radius:4px; padding:0 5px; }
+  .help .warnbox{ border:1px solid var(--hairline); border-radius:8px; padding:10px 12px; background:var(--panel-alt); }
   .dlg-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
   .dlg-head h2{ margin:0; font-size:1.1rem; }
   .dlg fieldset{ border:none; padding:0; margin:0 0 14px; min-width:0; }
@@ -704,6 +719,7 @@
         <span class="pill hidden" id="offlinePill" title="โมเดลถูกเก็บไว้ในเครื่องแล้ว">● ใช้ออฟไลน์ได้</span>
         <button class="ghost-btn hidden" id="installBtn">ติดตั้งเป็นแอป</button>
         <button class="ghost-btn" id="displayBtn" aria-haspopup="dialog" title="ธีม ขนาดตัวอักษร และสี"><b aria-hidden="true">Aa</b> การแสดงผล</button>
+        <button class="ghost-btn" id="helpBtn" aria-haspopup="dialog">วิธีใช้</button>
         <button class="ghost-btn" id="aboutLink">เกี่ยวกับโมเดล</button>
       </div>
     </div>
@@ -915,6 +931,55 @@
     <span class="vw-hint">ลากเพื่อเลื่อน · ล้อเมาส์หรือหยิกสองนิ้วเพื่อซูม · ดับเบิลคลิกเพื่อขยาย · ปุ่ม 1 2 3 เปลี่ยนรูปแบบภาพ</span>
   </div>
   <p class="vw-note">red-free คือภาพจากช่องสีเขียว ทำให้เส้นเลือด จุดเลือดออก และ microaneurysm เป็นสีเข้มเห็นชัดขึ้น ส่วน "เพิ่มคอนทราสต์" ยืดช่วงสีของแต่ละช่องสี ทั้งสองแบบใช้ช่วยดูด้วยตาเท่านั้น ไม่เปลี่ยนภาพที่ส่งให้โมเดลและไม่เปลี่ยนผล</p>
+</dialog>
+
+<dialog class="dlg wide" id="helpDlg" aria-labelledby="helpTitle">
+  <form method="dialog">
+    <div class="dlg-head"><h2 id="helpTitle">วิธีใช้ DR Scan</h2><button class="ghost-btn" value="close">ปิด</button></div>
+    <div class="help">
+      <h3>1. เลือกโหมด</h3>
+      <ul>
+        <li><b>ภาพเดียว</b> เลือกภาพถ่ายจอประสาทตา 1 ภาพ แล้วกด "วิเคราะห์ภาพ"</li>
+        <li><b>2 ตา</b> ใส่ภาพตาขวาและตาซ้าย ระบบสรุปผลรายคนโดยยึดข้างที่ผลแย่กว่า</li>
+        <li><b>หลายภาพ</b> เลือกหรือลากทั้งโฟลเดอร์ (สูงสุด 1,000 ภาพ) ได้ตารางที่เรียงภาพที่ควรให้แพทย์ดูไว้ก่อน ดาวน์โหลด CSV และพิมพ์สรุปได้ ถ้ามีเฉลย ใส่ไฟล์ CSV ที่มีชื่อไฟล์กับระยะ 0–4 (เช่น <code>file,grade</code>) เพื่อคำนวณความแม่นยำ</li>
+      </ul>
+      <p>ใช้ไฟล์ต้นฉบับจากกล้องถ่ายจอประสาทตา (fundus camera) ไม่ใช่ภาพที่ถ่ายจากหน้าจอ</p>
+
+      <h3>2. ระยะของโรค (มาตรฐาน ICDR)</h3>
+      <table>
+        <tr><th>ระยะ</th><td>สิ่งที่พบในจอประสาทตา</td></tr>
+        <tr><th>0 ปกติ</th><td>ไม่พบความผิดปกติจากเบาหวาน</td></tr>
+        <tr><th>1 Mild NPDR</th><td>มีเพียง microaneurysm (หลอดเลือดฝอยโป่งเป็นจุดเล็ก)</td></tr>
+        <tr><th>2 Moderate NPDR</th><td>มีรอยโรคมากกว่าระยะ 1 เช่น จุดเลือดออกหรือไขมันรั่ว แต่ยังไม่ถึงระยะ 3</td></tr>
+        <tr><th>3 Severe NPDR</th><td>เลือดออกมากทั้ง 4 ส่วนของจอตา หรือหลอดเลือดดำโป่งเป็นปล้อง หรือหลอดเลือดฝอยผิดรูป (IRMA)</td></tr>
+        <tr><th>4 PDR</th><td>มีหลอดเลือดงอกใหม่ หรือเลือดออกในน้ำวุ้นตา</td></tr>
+      </table>
+
+      <h3>3. อ่านผลสรุป</h3>
+      <ul>
+        <li><span class="st" style="background:var(--st-refer)"></span><b>ควรพบจักษุแพทย์</b> โอกาสรวมของระยะ 2–4 ถึงเกณฑ์ส่งต่อ</li>
+        <li><span class="st" style="background:var(--st-watch)"></span><b>เฝ้าระวัง</b> ยังไม่ถึงเกณฑ์ส่งต่อ แต่ไม่ชัดว่าปกติ ควรตรวจซ้ำตามนัด</li>
+        <li><span class="st" style="background:var(--st-normal)"></span><b>ไม่พบสัญญาณชัดเจน</b> ผู้ป่วยเบาหวานยังควรตรวจจอประสาทตาอย่างน้อยปีละครั้ง</li>
+        <li><span class="st" style="background:var(--st-unknown)"></span><b>ประเมินไม่ได้</b> ภาพเบลอ มืด หรือโมเดลไม่แน่ใจ ควรถ่ายภาพใหม่หรือให้แพทย์ดู</li>
+        <li><b>ไม่ใช่ภาพจอประสาทตา</b> ด่านแรกปฏิเสธภาพ ระบบจะไม่ให้ผล</li>
+        <li><b>⚠ ผลแปลก</b> โมเดลให้โอกาสทั้ง "ปกติ" และ "ระยะ 3–4" โดยข้ามระยะกลาง มักเกิดกับภาพที่สว่างจ้าหรือมีสิ่งผิดปกติ ควรให้แพทย์ดูภาพ</li>
+        <li><b>ผลแบบนี้เคยถูกแค่ไหน</b> บอกว่าในชุดที่ใช้วัดผล ภาพที่โมเดลตอบแบบเดียวกันมีระยะจริงเป็นอะไรบ้าง</li>
+      </ul>
+
+      <h3>4. ดูภาพด้วยตาเอง</h3>
+      <p>กดภาพ หรือปุ่ม "ดูภาพขยาย / red-free" ซูมได้ถึง 12 เท่า ลากหรือหยิกสองนิ้วเพื่อเลื่อนและซูม โหมด <b>red-free</b> ใช้ช่องสีเขียว ทำให้จุดเลือดออกและ microaneurysm เป็นจุดเข้มเห็นชัดขึ้น
+        คีย์ลัด: <kbd>+</kbd> <kbd>−</kbd> ซูม, <kbd>0</kbd> พอดีจอ, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> เปลี่ยนรูปแบบภาพ, <kbd>Esc</kbd> ปิด</p>
+
+      <h3>5. ปรับให้อ่านง่าย</h3>
+      <p>ปุ่ม <b>Aa การแสดงผล</b> เปลี่ยนเป็นธีมสว่างหรือคอนทราสต์สูง ขยายตัวอักษรได้ถึง 150% ทำตัวหนังสือหนาขึ้น เพิ่มระยะห่างบรรทัด ใช้สีสำหรับผู้ที่แยกสีแดง-เขียวได้ยาก และลดภาพเคลื่อนไหว</p>
+
+      <h3>6. ความเป็นส่วนตัว</h3>
+      <p>ภาพทุกภาพประมวลผลในเครื่องนี้ ไม่ถูกส่งไปที่ใด และไม่ถูกบันทึกลงเครื่อง (รีเฟรชแล้วหายไป) ระบบจำไว้เฉพาะการตั้งค่าการแสดงผล หลังเปิดครั้งแรกใช้ออฟไลน์ได้ และติดตั้งเป็นแอปได้</p>
+
+      <div class="warnbox"><b>ข้อควรระวัง:</b> DR Scan เป็นต้นแบบเพื่อการศึกษา ไม่ใช่เครื่องมือแพทย์ ผลที่ได้ไม่ใช่การวินิจฉัย ถ้ากังวลเรื่องสุขภาพตาควรพบจักษุแพทย์ ดูตัวเลขความแม่นยำและข้อจำกัดได้ที่ "เกี่ยวกับโมเดล"</div>
+    </div>
+    <div class="dlg-foot"><span></span><button class="primary small" value="close">เข้าใจแล้ว</button></div>
+  </form>
 </dialog>
 
 <dialog class="dlg" id="displayDlg" aria-labelledby="displayTitle">
@@ -1601,6 +1666,9 @@ function buildReport(h){
   }
   $('printArea').innerHTML = `
     <div class="rp-head"><h1>DR Scan · ผลการคัดกรองเบาหวานขึ้นตา</h1><div>${when}<br>${location.host}${location.pathname}</div></div>
+    <div class="rp-fill"><span>ชื่อ-นามสกุล ..................................................</span><span>อายุ .......... ปี</span>
+      <span>HN / เลขประจำตัว ..................................</span><span>ผู้ตรวจ ..........................................</span>
+      <small>กรอกด้วยมือหลังพิมพ์ ระบบไม่รับและไม่บันทึกข้อมูลผู้ป่วย</small></div>
     ${overall}
     ${entries.map(reportEyeHtml).join('')}
     <div class="rp-foot">ผลจากต้นแบบเพื่อการศึกษา ไม่ใช่การวินิจฉัยทางการแพทย์ หากมีความกังวลเกี่ยวกับสุขภาพตาควรพบจักษุแพทย์ ·
@@ -2089,10 +2157,15 @@ $('displayBtn').addEventListener('click', () => {
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
 });
 $('displayDlg').addEventListener('close', () => $('displayBtn').focus());
-$('displayForm').addEventListener('submit', e => {   // เบราว์เซอร์เก่าที่ไม่มี dialog: ปิดเองแทนการส่งฟอร์ม
-  const dlg = $('displayDlg');
-  if (typeof dlg.close !== 'function') { e.preventDefault(); dlg.removeAttribute('open'); }
+$('helpBtn').addEventListener('click', () => {
+  const dlg = $('helpDlg');
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
 });
+$('helpDlg').addEventListener('close', () => $('helpBtn').focus());
+document.querySelectorAll('dialog form[method="dialog"]').forEach(f => f.addEventListener('submit', e => {
+  const dlg = f.closest('dialog');   // เบราว์เซอร์เก่าที่ไม่มี dialog: ปิดเองแทนการส่งฟอร์ม
+  if (typeof dlg.close !== 'function') { e.preventDefault(); dlg.removeAttribute('open'); }
+}));
 applyDisplay();
 
 /** ประกาศผลให้โปรแกรมอ่านหน้าจอ (ผู้ใช้ที่มองเห็นไม่ชัด) */

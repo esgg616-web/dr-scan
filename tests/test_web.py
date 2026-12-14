@@ -119,3 +119,40 @@ def test_offline_files_exist():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     assert "fonts.googleapis.com" not in html, "หน้าเว็บไม่ควรโหลดไฟล์จากบริการภายนอก"
 
+
+def run_page_functions(tmp_path, body):
+    """ดึงฟังก์ชันจาก index.html มารันด้วย node"""
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    qwk = re.search(r"function qwkOf\(cm\)\{[\s\S]*?\n\}", html).group(0)
+    split = re.search(r"const SPLIT = [\s\S]*?;\nconst isSplit = [\s\S]*?;\n", html).group(0)
+    js = tmp_path / "logic.js"
+    js.write_text(qwk + "\n" + split + "\n" + body, encoding="utf-8")
+    out = subprocess.run(["node", str(js)], capture_output=True, check=True, text=True).stdout
+    return json.loads(out)
+
+
+def test_qwk_and_split_rules(tmp_path):
+    cases = {
+        # ความน่าจะเป็นที่โมเดลให้จริงกับภาพจาก รพ.สต. (ไม่มีข้อมูลระบุตัวตน)
+        "split": [[0.3075, 0.0001, 0.0001, 0.0028, 0.6895], [0.2505, 0.0009, 0.0239, 0.5890, 0.1358],
+                  [0.8170, 0.0004, 0.0184, 0.1332, 0.0310], [0.2692, 0.0002, 0.0541, 0.0011, 0.6753]],
+        "not_split": [[0.4582, 0.0014, 0.5383, 0.0018, 0.0002], [0.9300, 0.0045, 0.0380, 0.0018, 0.0258],
+                      [0.0046, 0.0026, 0.1232, 0.1936, 0.6760], [0.9956, 0.0036, 0.0006, 0.0, 0.0002]],
+    }
+    body = f"""
+const cases = {json.dumps(cases)};
+const entry = (p, ok = true) => ({{ probs: p, a: {{ isFundus: true, assessable: ok }} }});
+const cm = [[350,8,3,0,0],[4,46,22,1,1],[0,18,164,12,6],[1,0,13,18,7],[0,7,11,7,34]];
+console.log(JSON.stringify({{
+  qwk: qwkOf(cm),
+  split: cases.split.map(p => isSplit(entry(p))),
+  notSplit: cases.not_split.map(p => isSplit(entry(p))),
+  unassessable: isSplit(entry(cases.split[0], false)),
+}}));
+"""
+    r = run_page_functions(tmp_path, body)
+    assert abs(r["qwk"] - 0.892) < 0.0005, r["qwk"]   # ตรงกับ QWK ของชุด val ที่รายงาน
+    assert all(r["split"]), r["split"]
+    assert not any(r["notSplit"]), r["notSplit"]
+    assert r["unassessable"] is False
+
