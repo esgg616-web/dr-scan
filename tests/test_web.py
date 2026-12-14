@@ -189,3 +189,45 @@ def test_plot_results(tmp_path):
     for name in ("training_curves", "confusion_matrix_val", "recall_val", "confusion_matrix_test", "recall_test"):
         img = Image.open(figs / f"{name}.png")
         assert img.width > 600 and img.height > 300, name
+
+
+FAKE_SUMMARY = {"split": "test", "n": 549, "accuracy": 0.81, "qwk": 0.88, "roc_auc_ovr": 0.93, "macro_f1": 0.66,
+                "confusion_matrix": [[262, 5, 3, 0, 0], [3, 33, 18, 1, 0], [1, 15, 120, 9, 5], [0, 0, 11, 12, 6], [0, 5, 9, 6, 25]],
+                "risk_threshold": 0.31, "risk_refer_sensitivity": {"hit": 214, "n": 224},
+                "risk_refer_specificity": {"hit": 301, "n": 325}}   # ตัวเลขสมมติสำหรับทดสอบเท่านั้น
+
+
+def test_web_stats(tmp_path):
+    """export สร้าง model_stats.json จากผลชุด test ได้ถูกรูปแบบ และไม่ใช้ผลที่เก่ากว่าโมเดล"""
+    import os
+    import time
+    sys.path.insert(0, str(ROOT / "training"))
+    from web_stats import valid_stats, web_stats
+    src, data = tmp_path / "stats", tmp_path / "data3"
+    src.mkdir()
+    data.mkdir()
+    (src / "model_weights.pt").write_bytes(b"x")
+    rows = ["id_code,grade,split"] + [f"a{i},0,train" for i in range(7)] + ["b1,0,val", "c1,0,test", "c2,1,test"]
+    (data / "split.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    assert web_stats(src, data, "ab" * 32) is None   # ยังไม่ได้รัน eval_test.py
+    (src / "summary_test.json").write_text(json.dumps(FAKE_SUMMARY), encoding="utf-8")
+    os.utime(src / "model_weights.pt", (time.time() - 100, time.time() - 100))
+    out = web_stats(src, data, "ab" * 32)
+    assert out and valid_stats(out)
+    assert out["evalSet"] == "ชุด test 549 รูป" and "train 7 / val 1 / test 2" in out["data"]
+    assert out["risk"]["threshold"] == 0.31 and out["model_sha256"] == "ab" * 32
+    os.utime(src / "summary_test.json", (time.time() - 200, time.time() - 200))   # เทรนใหม่หลังวัดผล
+    assert web_stats(src, data, "ab" * 32) is None
+
+
+def test_model_stats_file():
+    """ถ้ามี model_stats.json ต้องถูกรูปแบบ และเป็นของ model.onnx ที่อยู่บนเว็บ"""
+    p = ROOT / "model_stats.json"
+    if not p.exists():
+        pytest.skip("ยังไม่มี model_stats.json หน้าเว็บใช้ตัวเลขที่เขียนไว้ในหน้า")
+    sys.path.insert(0, str(ROOT / "training"))
+    from web_stats import valid_stats
+    s = json.loads(p.read_text(encoding="utf-8"))
+    assert valid_stats(s), "model_stats.json รูปแบบไม่ถูกต้อง"
+    cfg = json.loads((ROOT / "model_config.json").read_text(encoding="utf-8"))
+    assert s["model_sha256"] == cfg["model_sha256"], "model_stats.json เป็นของโมเดลอื่น อัปโหลดจาก web_v2 ชุดเดียวกัน"

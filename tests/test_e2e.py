@@ -6,6 +6,7 @@
 """
 import csv
 import functools
+import json
 import http.server
 import io
 import os
@@ -188,3 +189,29 @@ def test_accessibility_wcag(page, tmp_path):
     page.evaluate("delete document.documentElement.dataset.motion")
     assert not any(found.values()), found
     assert not page.errors
+
+
+def test_model_stats_file_is_used(page, site):
+    """ตัวเลขในหน้า "เกี่ยวกับโมเดล" มาจาก model_stats.json เฉพาะเมื่อรหัสโมเดลตรงกับ model.onnx ที่โหลด"""
+    sha = json.loads((ROOT / "model_config.json").read_text(encoding="utf-8"))["model_sha256"]
+    stats = {"split": "test", "n": 549, "evalSet": "ชุด test 549 รูป", "accuracy": 0.81, "qwk": 0.88, "auc": 0.93,
+             "macroF1": 0.66, "cm": [[262, 5, 3, 0, 0], [3, 33, 18, 1, 0], [1, 15, 120, 9, 5], [0, 0, 11, 12, 6], [0, 5, 9, 6, 25]],
+             "data": "APTOS 2019", "risk": {"threshold": 0.31, "sensitivity": {"hit": 214, "n": 224},
+                                            "specificity": {"hit": 301, "n": 325}}}   # ตัวเลขสมมติ
+    for sha_used, source in ((sha, "file"), ("f" * 64, "embedded")):
+        ctx = page.context.browser.new_context()
+        pg = ctx.new_page()
+        errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        body = json.dumps(dict(stats, model_sha256=sha_used), ensure_ascii=False)
+        serve = (lambda b: lambda route: route.fulfill(status=200, content_type="application/json", body=b))(body)
+        pg.route("**/model_stats.json", serve)
+        pg.goto(site)
+        pg.wait_for_function("modelReady && statsLoaded", timeout=120000)
+        pg.evaluate("document.getElementById('aboutBox').open = true")
+        about = pg.inner_text("#aboutBody")
+        assert pg.evaluate("MODEL_STATS.source") == source
+        assert ("ชุด test 549 รูป" in about) == (source == "file")
+        assert ("214 จาก 224" in about) == (source == "file")
+        assert not errors
+        ctx.close()

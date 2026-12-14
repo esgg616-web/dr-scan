@@ -5,6 +5,7 @@
     python training\\export_onnx_v2.py
 ต้องมี: pip install onnx onnxscript onnxruntime
 ได้ web_v2\\model.onnx, web_v2\\model_config.json (และคัดลอก risk_config.json ถ้ามี)
+ถ้ารัน eval_test.py แล้ว จะได้ web_v2\\model_stats.json (ตัวเลขผลชุด test สำหรับหน้า "เกี่ยวกับโมเดล") ด้วย
 """
 import argparse
 import hashlib
@@ -19,12 +20,14 @@ import torch
 
 from dr_common import build_model
 from add_cam_output import add_cam, verify as verify_cam
+from web_stats import web_stats
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default="stats_output_v2")
     ap.add_argument("--dst", default="web_v2")
+    ap.add_argument("--data", default="data3", help="โฟลเดอร์จาก prepare_split.py (ใช้นับจำนวนภาพแต่ละชุด)")
     a = ap.parse_args()
     src, dst = Path(a.src), Path(a.dst)
     dst.mkdir(parents=True, exist_ok=True)
@@ -81,6 +84,10 @@ def main():
     if (src / "risk_config.json").exists():
         shutil.copy2(src / "risk_config.json", dst / "risk_config.json")
         print("คัดลอก risk_config.json แล้ว")
+    stats = web_stats(src, Path(a.data), sha)
+    if stats:
+        (dst / "model_stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"เขียน model_stats.json จากผล{stats['evalSet']} แล้ว")
     print(f"ขนาด model.onnx: {out.stat().st_size / 1e6:.1f} MB")
     print(f"SHA-256 ของ model.onnx: {sha[:12]}… (บันทึกใน model_config.json แล้ว ต้องอัปโหลด 2 ไฟล์นี้คู่กัน)")
     print(f"ได้ไฟล์ในโฟลเดอร์ {dst.resolve()}")
