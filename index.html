@@ -568,6 +568,42 @@
     .history-head{ flex-direction:column; gap:2px; }
   }
 
+  /* ---------- คำเตือนและตัวดูภาพขยาย ---------- */
+  .split-warn{ border-radius:10px; padding:12px 14px; margin-bottom:14px; border:1px dashed var(--st-refer);
+    background:rgba(224,149,74,0.07); background:color-mix(in srgb, var(--st-refer) 8%, transparent); font-size:0.82rem; line-height:1.6; }
+  .split-warn b{ display:block; color:var(--warn-text); margin-bottom:2px; }
+  .split-warn span{ color:var(--muted); }
+  .split-tag{ display:inline-block; margin-left:6px; padding:0 6px; border-radius:5px; font-size:0.72rem; color:var(--warn-text); border:1px solid var(--st-refer); white-space:nowrap; }
+  .pair-warn{ font-size:0.8rem; color:var(--warn-text); margin:10px 0 0; line-height:1.5; }
+  .result-actions{ gap:8px; flex-wrap:wrap; }
+  .preview-box{ cursor:zoom-in; }
+  .preview-zoom{ position:absolute; right:8px; bottom:8px; font-size:0.72rem; padding:3px 8px; border-radius:6px; background:rgba(5,8,7,0.78); color:#eef5f1; pointer-events:none; }
+  /* ตัวดูภาพขยายใช้พื้นมืดเสมอ ภาพจอประสาทตาดูง่ายที่สุดบนพื้นมืด */
+  dialog.viewer{ width:100vw; height:100vh; max-width:none; max-height:none; margin:0; padding:0; border:none; background:#050807; color:#eef5f1; }
+  dialog.viewer[open]{ display:flex; flex-direction:column; position:fixed; inset:0; z-index:60; }
+  dialog.viewer::backdrop{ background:#050807; }
+  .vw-top, .vw-bottom{ display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; padding:10px 14px; background:#0d1613; }
+  .vw-top{ border-bottom:1px solid #2a3833; }
+  .vw-bottom{ border-top:1px solid #2a3833; }
+  .vw-title{ flex:1; min-width:160px; font-size:0.85rem; line-height:1.4; }
+  .vw-title span{ display:block; color:#9fb1a8; font-size:0.78rem; }
+  .vw-modes{ display:flex; flex-wrap:wrap; gap:4px; padding:3px; border-radius:8px; background:#16211d; border:1px solid #2a3833; }
+  .vw-modes button, .vw-btn{ border:1px solid transparent; background:transparent; color:#cfe0d8; font-family:inherit; font-size:0.82rem; padding:6px 10px; border-radius:6px; cursor:pointer; }
+  .vw-modes button.on{ background:#4fa89a; color:#0d1613; font-weight:600; }
+  .vw-btn{ border-color:#2a3833; min-width:40px; }
+  .vw-btn:hover, .vw-modes button:hover{ border-color:#4fa89a; }
+  .vw-stage{ position:relative; flex:1; min-height:0; overflow:hidden; touch-action:none; cursor:grab; }
+  .vw-stage:active{ cursor:grabbing; }
+  .vw-stage canvas{ display:block; }
+  .vw-loading{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#9fb1a8; font-size:0.9rem; pointer-events:none; }
+  .vw-loading.hidden{ display:none; }
+  #vwZoom{ font-family:'Space Grotesk', sans-serif; min-width:3.2em; text-align:center; }
+  .vw-bottom label{ display:flex; align-items:center; gap:8px; font-size:0.8rem; color:#cfe0d8; }
+  .vw-bottom input[type=range]{ accent-color:#4fa89a; width:130px; }
+  .vw-hint{ font-size:0.72rem; color:#7d8f86; }
+  .vw-note{ margin:0; padding:4px 14px 10px; font-size:0.74rem; color:#9fb1a8; background:#0d1613; line-height:1.5; }
+  @media (max-width: 600px){ .vw-hint{ display:none; } .vw-note{ font-size:0.7rem; } }
+
   /* ---------- การแสดงผล: ธีม ขนาดตัวอักษร ความหนา ระยะห่าง สี และภาพเคลื่อนไหว ---------- */
   html[data-theme="light"]{
     --bg-deep:#edf2f0; --panel:#ffffff; --panel-alt:#f3f7f5; --hairline:#cfdad5;
@@ -699,6 +735,7 @@
           <div class="preview-box hidden" id="previewBox">
             <img id="previewImg" src="" alt="ภาพที่อัปโหลด">
             <div class="scanline" id="scanline"></div>
+            <span class="preview-zoom">⤢ ดูภาพขยาย</span>
           </div>
         </div>
 
@@ -713,6 +750,7 @@
               <span class="eye-drop"><span class="eye-hint">แตะหรือลากภาพมาวาง</span><img alt="ภาพตาซ้าย" class="hidden"></span>
             </button>
           </div>
+          <p class="pair-warn hidden" id="pairWarn" role="alert"></p>
           <p class="pair-help">ระบบจะสรุปผลรายคนโดยยึดข้างที่ผลแย่กว่า ตามหลักการคัดกรองจริง</p>
         </div>
 
@@ -802,6 +840,7 @@
         <p class="sample-credit hidden" id="sampleCredit"></p>
 
         <div id="scaleBox"></div>
+        <div class="split-warn hidden" id="splitWarn"></div>
         <div id="verdictBox"></div>
 
         <div class="section-title" id="barTitle">ความน่าจะเป็นของแต่ละระยะ</div>
@@ -835,6 +874,7 @@
         </details>
 
         <div class="result-actions">
+          <button class="ghost-btn" id="viewBtn">⤢ ดูภาพขยาย / red-free</button>
           <button class="ghost-btn" id="printBtn">บันทึกผลเป็น PDF / พิมพ์</button>
         </div>
 
@@ -854,6 +894,28 @@
 
 <div id="printArea" aria-hidden="true"></div>
 <div id="srStatus" class="sr-only" role="status" aria-live="polite"></div>
+
+<dialog class="viewer" id="viewer" aria-label="ดูภาพขยาย">
+  <div class="vw-top">
+    <div class="vw-title"><b id="vwName"></b><span id="vwInfo"></span></div>
+    <div class="vw-modes" aria-label="รูปแบบภาพ">
+      <button type="button" data-mode="color" class="on" aria-pressed="true">ภาพสี</button>
+      <button type="button" data-mode="enhance" aria-pressed="false">เพิ่มคอนทราสต์</button>
+      <button type="button" data-mode="redfree" aria-pressed="false">red-free</button>
+    </div>
+    <button type="button" class="vw-btn" id="vwClose">ปิด</button>
+  </div>
+  <div class="vw-stage" id="vwStage"><canvas id="vwCanvas"></canvas><div class="vw-loading hidden" id="vwLoading">กำลังเตรียมภาพ…</div></div>
+  <div class="vw-bottom">
+    <button type="button" class="vw-btn" id="vwOut" aria-label="ซูมออก">−</button>
+    <span id="vwZoom">×1.0</span>
+    <button type="button" class="vw-btn" id="vwIn" aria-label="ซูมเข้า">+</button>
+    <button type="button" class="vw-btn" id="vwFitBtn">พอดีจอ</button>
+    <label>ความสว่าง <input type="range" id="vwBright" min="50" max="220" value="100"></label>
+    <span class="vw-hint">ลากเพื่อเลื่อน · ล้อเมาส์หรือหยิกสองนิ้วเพื่อซูม · ดับเบิลคลิกเพื่อขยาย · ปุ่ม 1 2 3 เปลี่ยนรูปแบบภาพ</span>
+  </div>
+  <p class="vw-note">red-free คือภาพจากช่องสีเขียว ทำให้เส้นเลือด จุดเลือดออก และ microaneurysm เป็นสีเข้มเห็นชัดขึ้น ส่วน "เพิ่มคอนทราสต์" ยืดช่วงสีของแต่ละช่องสี ทั้งสองแบบใช้ช่วยดูด้วยตาเท่านั้น ไม่เปลี่ยนภาพที่ส่งให้โมเดลและไม่เปลี่ยนผล</p>
+</dialog>
 
 <dialog class="dlg" id="displayDlg" aria-labelledby="displayTitle">
   <form method="dialog" id="displayForm">
@@ -922,10 +984,11 @@ const MODEL_STATS = {
   limitations: [
     'ใช้ชุด val ทั้งเลือกการตั้งค่าและวัดผล และยังไม่มีชุด test แยก ตัวเลขจึงอาจสูงกว่าความจริง',
     'APTOS ไม่มีรหัสผู้ป่วย ภาพตาซ้ายและขวาของคนเดียวกันอาจอยู่ทั้งในชุด train และ val',
-    'ยังไม่เคยทดสอบกับภาพจากโรงพยาบาลหรือกล้องรุ่นอื่น ผลกับภาพจริงอาจต่ำกว่านี้',
+    'ลองกับภาพจริงจาก รพ.สต. 57 ภาพแล้ว แต่ยังไม่มีเฉลยจากแพทย์ จึงยังไม่รู้ความแม่นยำกับภาพจากกล้องอื่น ผลกับภาพจริงอาจต่ำกว่านี้',
     'ระยะ 3 (Severe) และระยะ 4 (PDR) ยังทายผิดบ่อย และมีภาพ PDR บางภาพถูกทายเป็นระยะ 1',
     'โมเดลรู้จักเฉพาะเบาหวานขึ้นตา โรคตาอื่น เช่น ต้อหิน จอตาเสื่อม หรือสายตาสั้นมาก อาจถูกทายผิดเป็นระยะใดระยะหนึ่ง',
     'ด่านตรวจคุณภาพและด่านตรวจภาพ fundus เป็นกฎที่ตั้งเอง ไม่ใช่ส่วนที่โมเดลเรียนรู้',
+    'คำเตือน "ผลแปลก" (โอกาสแบ่งไปทั้งปกติและระยะ 3–4 โดยแทบไม่ให้ระยะ 1–2) ตั้งจากข้อสังเกตกับภาพ 57 ภาพ ยังไม่ได้ยืนยันกับแพทย์ และไม่เปลี่ยนผลสรุป',
   ],
 };
 
@@ -1051,6 +1114,15 @@ function setEye(eye, file, sample){
   slot.classList.add('filled');
   setStep(1);
   updateAnalyzeBtn();
+  updatePairWarn();
+}
+
+const sameFile = (a, b) => !!(a && b && a.name === b.name && a.size === b.size && a.lastModified === b.lastModified);
+function updatePairWarn(){
+  const w = $('pairWarn');
+  const dup = !!(pairSlots.R && pairSlots.L && sameFile(pairSlots.R.file, pairSlots.L.file));
+  w.textContent = dup ? 'ช่องตาขวาและตาซ้ายเป็นไฟล์เดียวกัน (ชื่อ ขนาด และเวลาที่แก้ไขตรงกัน) ตรวจว่าเลือกภาพถูกข้างหรือไม่' : '';
+  w.classList.toggle('hidden', !dup);
 }
 
 function updateAnalyzeBtn(){
@@ -1192,7 +1264,16 @@ function clearPairSlots(){
     slot.querySelector('img').classList.add('hidden');
     slot.querySelector('.eye-hint').classList.remove('hidden');
   }
+  updatePairWarn();
 }
+
+// ---------- ผลแปลก: โอกาสแบ่งไปทั้ง "ปกติ" และ "ระยะ 3–4" โดยแทบไม่ให้ระยะ 1–2 ----------
+// ระยะของโรคเรียงต่อกัน เวลาโมเดลลังเลตามปกติ โอกาสจะกระจายไปที่ระยะติดกัน
+// ข้อสังเกตจากภาพ 57 ภาพของ รพ.สต.: รูปแบบนี้พบกับภาพที่สว่างจ้าหรือมีสิ่งผิดปกติในภาพ ยังไม่ได้ยืนยันกับแพทย์
+// จึงเป็นคำเตือนให้แพทย์ดูภาพเท่านั้น ไม่เปลี่ยนผลสรุปและไม่เปลี่ยนตัวเลขที่วัดผล
+const SPLIT = { normal: 0.15, severe: 0.15, middle: 0.15 };
+const isSplit = h => !!(h && !h.error && h.a && h.a.isFundus && h.a.assessable &&
+  h.probs[0] >= SPLIT.normal && (h.probs[3] + h.probs[4]) >= SPLIT.severe && (h.probs[1] + h.probs[2]) < SPLIT.middle);
 
 // ---------- สรุปรายคน: ยึดข้างที่แย่กว่า ----------
 function statusOf(h){
@@ -1227,7 +1308,11 @@ function renderPair(h){
   card.classList.remove('hidden');
   const o = overallOf(p);
   $('pairTime').textContent = p.R.time ? p.R.time.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) : '';
-  $('pairOverall').innerHTML = `<div class="risk risk-${o.cls}"><div class="risk-head"><span class="risk-dot"></span><b>${o.title}</b></div><p>${o.text}</p></div>`;
+  const same = p.R.probs.every((v, i) => Math.abs(v - p.L.probs[i]) < 1e-6) && JSON.stringify(p.R.q) === JSON.stringify(p.L.q);
+  const splitEyes = ['R', 'L'].filter(e => isSplit(p[e])).map(e => EYE_NAME[e]);
+  $('pairOverall').innerHTML = `<div class="risk risk-${o.cls}"><div class="risk-head"><span class="risk-dot"></span><b>${o.title}</b></div><p>${o.text}</p></div>` +
+    (same ? '<p class="pair-warn">ผลของ 2 ข้างตรงกันทุกค่า น่าจะเป็นภาพเดียวกัน ตรวจว่าใส่ภาพถูกข้างหรือไม่</p>' : '') +
+    (splitEyes.length ? `<p class="pair-warn">⚠ ${splitEyes.join(' และ ')} ได้ผลแปลก (แบ่งโอกาสไปทั้งปกติและระยะ 3–4) ควรให้แพทย์ดูภาพด้วย</p>` : '');
   $('pairEyes').innerHTML = ['R', 'L'].map(e => {
     const x = p[e], st = statusOf(x);
     const grade = x.a.isFundus && x.a.assessable ? `${CLASSES[x.topIdx].short} · ${(x.probs[x.topIdx] * 100).toFixed(0)}%` : '—';
@@ -1346,6 +1431,9 @@ function renderResult(h){
   const sc = $('sampleCredit');
   sc.innerHTML = h.sample ? sampleCreditHtml(h.sample) : '';
   sc.classList.toggle('hidden', !h.sample);
+  const sw = $('splitWarn'), split = isSplit(h);
+  sw.classList.toggle('hidden', !split);
+  sw.innerHTML = split ? `<b>⚠ ผลแปลก ควรให้แพทย์ดูภาพนี้</b><span>โมเดลให้โอกาสทั้ง "ปกติ" ${(h.probs[0] * 100).toFixed(0)}% และ "ระยะ 3–4" ${((h.probs[3] + h.probs[4]) * 100).toFixed(0)}% โดยแทบไม่ให้ระยะ 1–2 ปกติเวลาโมเดลลังเล โอกาสจะกระจายไปที่ระยะติดกัน ผลแบบนี้จึงมักมาจากภาพที่สว่างจ้า มีแสงสะท้อน หรือมีสิ่งที่โมเดลไม่เคยเห็น ลองกด "ดูภาพขยาย" เพื่อหาสาเหตุ</span>` : '';
   const { topIdx, probs, a } = h;
   resultCard.classList.remove('hidden');
   barList.classList.remove('hidden');
@@ -1521,7 +1609,7 @@ function buildReport(h){
 }
 
 $('printBtn').addEventListener('click', async () => {
-  const h = history.find(x => x.id === activeId) || (batchRun && batchRun.entries.find(x => x.id === activeId));
+  const h = findEntry(activeId);
   if (!h) return;
   buildReport(h);
   const imgs = [...$('printArea').querySelectorAll('img')];
@@ -1727,6 +1815,219 @@ async function initModel(){
       ' — ตรวจว่ามีไฟล์ model.onnx และเปิดผ่านลิงก์เว็บ (ไม่ใช่เปิดไฟล์ตรงๆ)';
   }
 }
+
+// ---------- ดูภาพขยาย: ซูม เลื่อน และโหมด red-free (ช่วยดูด้วยตาเท่านั้น ไม่เปลี่ยนผลของโมเดล) ----------
+const findEntry = id => history.find(x => x.id === id) || (batchRun && batchRun.entries.find(x => x.id === id)) || null;
+const VW_MAX = 3200;   // ด้านยาวสูงสุดของภาพที่เก็บไว้ดู ประหยัดหน่วยความจำบนมือถือ
+const vw = { src: {}, mode: 'color', scale: 1, fit: 1, tx: 0, ty: 0, w: 0, h: 0, sw: 0, sh: 0,
+             pointers: new Map(), pinch: null, token: 0, lastTap: 0 };
+const vwCanvas = $('vwCanvas'), vwStage = $('vwStage');
+
+function infoOf(h){
+  if (!h || !h.a) return '';
+  if (h.error) return 'เปิดไฟล์ไม่ได้';
+  const st = statusOf(h);
+  return h.a.isFundus && h.a.assessable ? `ผลของโมเดล: ${CLASSES[h.topIdx].short} ${(h.probs[h.topIdx] * 100).toFixed(0)}% · ${st.title}` : st.title;
+}
+
+async function openViewer(url, name, info){
+  const dlg = $('viewer');
+  $('vwName').textContent = name || '';
+  $('vwInfo').textContent = info || '';
+  $('vwLoading').classList.remove('hidden');
+  vw.src = {};
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  const token = ++vw.token;
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    if (token !== vw.token) return;
+    const k = Math.min(1, VW_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k));
+    c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const cx = c.getContext('2d');
+    cx.imageSmoothingQuality = 'high';
+    cx.drawImage(img, 0, 0, c.width, c.height);
+    vw.src = { color: c };
+    vw.w = c.width; vw.h = c.height;
+    vwFit();
+    await setViewerMode(vw.mode);
+  } catch (e) {
+    $('vwInfo').textContent = 'เปิดภาพไม่ได้: ' + ((e && e.message) || e);
+  } finally {
+    if (token === vw.token) $('vwLoading').classList.add('hidden');
+  }
+}
+
+/** ยืดช่วงสีโดยดูเฉพาะพิกเซลในวงจอตา: red-free = ช่องสีเขียวเป็นภาพขาวดำ, enhance = ยืดทีละช่องสี */
+function vwProcess(mode){
+  const base = vw.src.color, w = base.width, h = base.height;
+  const id = base.getContext('2d').getImageData(0, 0, w, h), d = id.data;
+  const hist = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)];
+  let n = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i] > 20 || d[i + 1] > 20 || d[i + 2] > 20) { hist[0][d[i]]++; hist[1][d[i + 1]]++; hist[2][d[i + 2]]++; n++; }
+  }
+  const pct = (hs, q) => { let acc = 0; const target = q * n; for (let v = 0; v < 256; v++) { acc += hs[v]; if (acc >= target) return v; } return 255; };
+  const lut = ch => {
+    const lo = pct(hist[ch], 0.01), hi = Math.max(lo + 1, pct(hist[ch], 0.995));
+    const t = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) t[v] = (v - lo) * 255 / (hi - lo);
+    return t;
+  };
+  if (mode === 'redfree') {
+    const g = lut(1);
+    for (let i = 0; i < d.length; i += 4) {
+      const v = (d[i] > 20 || d[i + 1] > 20 || d[i + 2] > 20) ? g[d[i + 1]] : 0;
+      d[i] = v; d[i + 1] = v; d[i + 2] = v;
+    }
+  } else {
+    const L = [lut(0), lut(1), lut(2)];
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] > 20 || d[i + 1] > 20 || d[i + 2] > 20) { d[i] = L[0][d[i]]; d[i + 1] = L[1][d[i + 1]]; d[i + 2] = L[2][d[i + 2]]; }
+    }
+  }
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  c.getContext('2d').putImageData(id, 0, 0);
+  return c;
+}
+
+async function setViewerMode(m){
+  vw.mode = m;
+  document.querySelectorAll('.vw-modes button').forEach(b => {
+    const on = b.dataset.mode === m;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  if (vw.src.color && !vw.src[m]) {
+    const token = vw.token;
+    $('vwLoading').classList.remove('hidden');
+    await new Promise(r => setTimeout(r, 30));
+    if (token !== vw.token || !vw.src.color) return;
+    vw.src[m] = vwProcess(m);
+    $('vwLoading').classList.add('hidden');
+  }
+  vwDraw();
+}
+
+function vwResize(){
+  const r = vwStage.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  vw.sw = r.width; vw.sh = r.height;
+  vwCanvas.width = Math.max(1, Math.round(r.width * dpr));
+  vwCanvas.height = Math.max(1, Math.round(r.height * dpr));
+  vwCanvas.style.width = r.width + 'px';
+  vwCanvas.style.height = r.height + 'px';
+}
+function vwClamp(){
+  const iw = vw.w * vw.scale, ih = vw.h * vw.scale;
+  vw.tx = iw <= vw.sw ? (vw.sw - iw) / 2 : Math.min(0, Math.max(vw.sw - iw, vw.tx));
+  vw.ty = ih <= vw.sh ? (vw.sh - ih) / 2 : Math.min(0, Math.max(vw.sh - ih, vw.ty));
+}
+function vwDraw(){
+  const src = vw.src[vw.mode] || vw.src.color;
+  const ctx = vwCanvas.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, vwCanvas.width, vwCanvas.height);
+  if (!src) return;
+  ctx.setTransform(dpr * vw.scale, 0, 0, dpr * vw.scale, dpr * vw.tx, dpr * vw.ty);
+  ctx.imageSmoothingEnabled = vw.scale * dpr < 4;   // ขยายมากๆ แสดงพิกเซลจริง ไม่เกลี่ย
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(src, 0, 0);
+  $('vwZoom').textContent = '×' + (vw.scale / vw.fit).toFixed(1);
+}
+function vwFit(){
+  vwResize();
+  if (!vw.w) return;
+  vw.fit = Math.min(vw.sw / vw.w, vw.sh / vw.h);
+  vw.scale = vw.fit;
+  vwClamp();
+  vwDraw();
+}
+function vwZoomAt(f, cx, cy){
+  if (!vw.w) return;
+  const ns = Math.min(vw.fit * 12, Math.max(vw.fit, vw.scale * f));
+  vw.tx = cx - (cx - vw.tx) * ns / vw.scale;
+  vw.ty = cy - (cy - vw.ty) * ns / vw.scale;
+  vw.scale = ns;
+  vwClamp();
+  vwDraw();
+}
+function vwPan(dx, dy){ vw.tx += dx; vw.ty += dy; vwClamp(); vwDraw(); }
+const vwLocal = e => { const r = vwStage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+function vwPinch(){
+  const [a, b] = [...vw.pointers.values()];
+  return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+
+vwStage.addEventListener('wheel', e => {
+  e.preventDefault();
+  const p = vwLocal(e);
+  vwZoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y);
+}, { passive: false });
+vwStage.addEventListener('pointerdown', e => {
+  vwStage.setPointerCapture(e.pointerId);
+  vw.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
+  if (vw.pointers.size === 2) vw.pinch = vwPinch();
+});
+vwStage.addEventListener('pointermove', e => {
+  const prev = vw.pointers.get(e.pointerId);
+  if (!prev) return;
+  vw.pointers.set(e.pointerId, Object.assign({}, prev, { x: e.clientX, y: e.clientY }));
+  if (vw.pointers.size === 1) vwPan(e.clientX - prev.x, e.clientY - prev.y);
+  else if (vw.pointers.size === 2 && vw.pinch) {
+    const now = vwPinch(), r = vwStage.getBoundingClientRect();
+    vwZoomAt(now.d / vw.pinch.d, now.x - r.left, now.y - r.top);
+    vwPan(now.x - vw.pinch.x, now.y - vw.pinch.y);
+    vw.pinch = now;
+  }
+});
+['pointerup', 'pointercancel'].forEach(t => vwStage.addEventListener(t, e => {
+  const p = vw.pointers.get(e.pointerId);
+  vw.pointers.delete(e.pointerId);
+  if (vw.pointers.size < 2) vw.pinch = null;
+  if (t === 'pointerup' && e.pointerType === 'touch' && p && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 10) {
+    const now = Date.now();
+    if (now - vw.lastTap < 320) { vwDoubleTap(vwLocal(e)); vw.lastTap = 0; } else vw.lastTap = now;
+  }
+}));
+function vwDoubleTap(p){ if (vw.scale > vw.fit * 1.5) vwFit(); else vwZoomAt(2.5, p.x, p.y); }
+vwStage.addEventListener('dblclick', e => vwDoubleTap(vwLocal(e)));
+$('vwIn').addEventListener('click', () => vwZoomAt(1.4, vw.sw / 2, vw.sh / 2));
+$('vwOut').addEventListener('click', () => vwZoomAt(1 / 1.4, vw.sw / 2, vw.sh / 2));
+$('vwFitBtn').addEventListener('click', vwFit);
+$('vwBright').addEventListener('input', e => { vwCanvas.style.filter = `brightness(${e.target.value}%)`; });
+document.querySelectorAll('.vw-modes button').forEach(b => b.addEventListener('click', () => setViewerMode(b.dataset.mode)));
+$('vwClose').addEventListener('click', () => $('viewer').close ? $('viewer').close() : $('viewer').removeAttribute('open'));
+$('viewer').addEventListener('close', () => {
+  vw.token++;
+  vw.src = {};
+  vw.w = vw.h = 0;
+  vwCanvas.width = vwCanvas.height = 1;   // คืนหน่วยความจำ
+});
+$('viewer').addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const cx = vw.sw / 2, cy = vw.sh / 2;
+  const keys = {
+    '+': () => vwZoomAt(1.4, cx, cy), '=': () => vwZoomAt(1.4, cx, cy), '-': () => vwZoomAt(1 / 1.4, cx, cy), '0': vwFit,
+    '1': () => setViewerMode('color'), '2': () => setViewerMode('enhance'), '3': () => setViewerMode('redfree'),
+    ArrowLeft: () => vwPan(80, 0), ArrowRight: () => vwPan(-80, 0), ArrowUp: () => vwPan(0, 80), ArrowDown: () => vwPan(0, -80),
+  };
+  if (keys[e.key]) { e.preventDefault(); keys[e.key](); }
+});
+window.addEventListener('resize', () => { if ($('viewer').open && vw.w) vwFit(); });
+$('viewBtn').addEventListener('click', () => {
+  const h = findEntry(activeId);
+  if (h && h.url) openViewer(h.url, (h.eye ? EYE_NAME[h.eye] + ' · ' : '') + (h.name || ''), infoOf(h));
+});
+$('previewBox').addEventListener('click', () => {
+  if (!currentUrl) return;
+  const h = findEntry(activeId);
+  if (h && h.url === currentUrl) openViewer(h.url, h.name || '', infoOf(h));
+  else openViewer(currentUrl, currentFile ? currentFile.name : '', 'ยังไม่ได้วิเคราะห์');
+});
 
 // ---------- การแสดงผล: ธีม ขนาดตัวอักษร ความหนา ระยะห่าง สี และภาพเคลื่อนไหว (บันทึกในเบราว์เซอร์นี้) ----------
 const DISPLAY_KEY = 'drscan-display';
@@ -1988,8 +2289,10 @@ function renderBatch(){
   const total = run.total.toLocaleString();
   $('batchTitle').textContent = `สรุปผล ${n.toLocaleString()} ภาพ` + (run.stopped ? ` (หยุดก่อนครบ ${total} ภาพ)` : (run.finished ? '' : ` จาก ${total} ภาพ`));
   $('batchTime').textContent = run.started.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
-  const flagged = c.refer + c.unknown;
-  $('batchLead').innerHTML = n ? `ควรให้แพทย์ดู <b>${flagged.toLocaleString()} ภาพ (${Math.round(flagged / n * 100)}%)</b> คือ ควรพบจักษุแพทย์ ${c.refer.toLocaleString()} และประเมินไม่ได้ ${c.unknown.toLocaleString()}` : '';
+  const extra = es.filter(h => isSplit(h) && !['refer', 'unknown'].includes(bkey(h))).length;
+  const flagged = c.refer + c.unknown + extra;
+  $('batchLead').innerHTML = n ? `ควรให้แพทย์ดู <b>${flagged.toLocaleString()} ภาพ (${Math.round(flagged / n * 100)}%)</b> คือ ควรพบจักษุแพทย์ ${c.refer.toLocaleString()}, ประเมินไม่ได้ ${c.unknown.toLocaleString()}` +
+    (extra ? ` และผลแปลก ${extra.toLocaleString()}` : '') : '';
   $('batchBar').innerHTML = ST_ORDER.filter(k => c[k]).map(k =>
     `<span style="width:${c[k] / n * 100}%;background:${ST[k].color}" title="${ST[k].label} ${c[k]}"></span>`).join('');
   $('batchLegend').innerHTML = ST_ORDER.filter(k => c[k]).map(k =>
@@ -2008,7 +2311,7 @@ function renderBatch(){
 function renderBatchTable(){
   const run = batchRun;
   let es = sortedBatch(run, batchSort);
-  if (batchOnlyFlagged) es = es.filter(h => ['refer', 'unknown'].includes(bkey(h)));
+  if (batchOnlyFlagged) es = es.filter(h => ['refer', 'unknown'].includes(bkey(h)) || isSplit(h));
   const hasTruth = !!run.truth;
   const head = `<tr><th class="num">#</th><th></th><th>ไฟล์</th><th>ผลของโมเดล</th><th>สรุป</th><th class="num">ระยะ 2–4</th>${hasTruth ? '<th>เฉลย</th>' : ''}</tr>`;
   const rows = es.map(h => {
@@ -2026,7 +2329,7 @@ function renderBatchTable(){
       <td>${h.thumb ? `<img src="${h.thumb}" alt="">` : ''}</td>
       <td class="fname" title="${escHtml(h.name)}">${escHtml(h.name)}</td>
       <td>${grade}</td>
-      <td><span class="st-dot" style="background:${ST[k].color}"></span>${ST[k].label}</td>
+      <td><span class="st-dot" style="background:${ST[k].color}"></span>${ST[k].label}${isSplit(h) ? '<span class="split-tag" title="โอกาสแบ่งไปทั้งปกติและระยะ 3–4">⚠ ผลแปลก</span>' : ''}</td>
       <td class="num">${h.error ? '' : Math.round(pReferOf(h) * 100) + '%'}</td>${tcell}</tr>`;
   }).join('');
   $('batchTable').innerHTML = head + (rows || `<tr><td colspan="7" class="muted">ไม่มีภาพที่ตรงเงื่อนไข</td></tr>`);
@@ -2149,14 +2452,14 @@ function stampOf(t){
 
 function batchCsv(run){
   const cell = v => { const x = String(v == null ? '' : v); return /[",\r\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
-  const head = ['no', 'file', 'summary', 'pred_grade', 'confidence_pct', 'p_refer_pct', 'assessable', 'reason', 'p0', 'p1', 'p2', 'p3', 'p4', 'truth', 'seconds'];
+  const head = ['no', 'file', 'summary', 'pred_grade', 'confidence_pct', 'p_refer_pct', 'assessable', 'reason', 'p0', 'p1', 'p2', 'p3', 'p4', 'truth', 'seconds', 'flag'];
   const rows = run.entries.map(h => {
     const t = truthOf(run, h);
-    if (h.error) return [h.batchIdx + 1, h.name, ST.error.label, '', '', '', 'no', h.error, '', '', '', '', '', t === undefined ? '' : t, ''];
+    if (h.error) return [h.batchIdx + 1, h.name, ST.error.label, '', '', '', 'no', h.error, '', '', '', '', '', t === undefined ? '' : t, '', ''];
     const ok = assessed(h);
     return [h.batchIdx + 1, h.name, ST[bkey(h)].label, ok ? h.topIdx : '', ok ? (h.probs[h.topIdx] * 100).toFixed(1) : '',
       (pReferOf(h) * 100).toFixed(1), ok ? 'yes' : 'no', ok ? '' : h.a.reasons.join(' / '),
-      ...h.probs.map(p => p.toFixed(4)), t === undefined ? '' : t, h.timings ? (h.timings.wall / 1000).toFixed(2) : ''];
+      ...h.probs.map(p => p.toFixed(4)), t === undefined ? '' : t, h.timings ? (h.timings.wall / 1000).toFixed(2) : '', isSplit(h) ? 'split' : ''];
   });
   return '﻿' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }
@@ -2187,12 +2490,12 @@ function buildBatchReport(run){
     const t = truthOf(run, h);
     return `<tr><td>${h.batchIdx + 1}</td><td>${escHtml(h.name)}</td>
       <td>${assessed(h) ? `${CLASSES[h.topIdx].short} ${Math.round(h.probs[h.topIdx] * 100)}%` : '—'}</td>
-      <td>${ST[bkey(h)].label}</td><td>${h.error ? '' : Math.round(pReferOf(h) * 100) + '%'}</td>
+      <td>${ST[bkey(h)].label}${isSplit(h) ? ' ⚠ ผลแปลก' : ''}</td><td>${h.error ? '' : Math.round(pReferOf(h) * 100) + '%'}</td>
       ${hasTruth ? `<td>${t === undefined ? '—' : gradeText(t)}</td>` : ''}</tr>`;
   }).join('');
   $('printArea').innerHTML = `
     <div class="rp-head"><h1>DR Scan · สรุปผลคัดกรองหลายภาพ</h1><div>${when}<br>${location.host}${location.pathname}</div></div>
-    <div class="rp-overall"><b>${run.entries.length.toLocaleString()} ภาพ · ควรให้แพทย์ดู ${(c.refer + c.unknown).toLocaleString()} ภาพ</b>
+    <div class="rp-overall"><b>${run.entries.length.toLocaleString()} ภาพ · ควรให้แพทย์ดู ${(c.refer + c.unknown + run.entries.filter(h => isSplit(h) && !['refer', 'unknown'].includes(bkey(h))).length).toLocaleString()} ภาพ</b>
       <div>${ST_ORDER.filter(k => c[k]).map(k => `${ST[k].label} ${c[k].toLocaleString()}`).join(' · ')}</div></div>
     ${evalLine}
     <table class="rp-table"><tr><th>#</th><th>ไฟล์</th><th>ผลของโมเดล</th><th>สรุป</th><th>ระยะ 2–4</th>${hasTruth ? '<th>เฉลย</th>' : ''}</tr>${rows}</table>
