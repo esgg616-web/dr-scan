@@ -671,6 +671,13 @@
   .help table{ border-collapse:collapse; width:100%; font-size:0.82rem; margin:4px 0 8px; }
   .help th, .help td{ border-bottom:1px solid var(--hairline); padding:5px 6px; text-align:left; vertical-align:top; }
   .help th{ color:var(--muted); font-weight:500; white-space:nowrap; }
+  .help .table-scroll{ overflow-x:auto; }
+  .help table.follow th[scope=col]{ white-space:normal; color:var(--muted); }
+  .help table.follow td{ white-space:nowrap; }
+  .help .help-src{ font-size:0.76rem; color:var(--muted); }
+  @media (max-width: 600px){
+    .help table.follow th, .help table.follow td{ white-space:normal; padding:5px 4px; }
+  }
   .help .st{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
   .help kbd{ font-family:'Space Grotesk', sans-serif; font-size:0.78rem; border:1px solid var(--hairline); border-bottom-width:2px; border-radius:4px; padding:0 5px; }
   .help .warnbox{ border:1px solid var(--hairline); border-radius:8px; padding:10px 12px; background:var(--panel-alt); }
@@ -962,6 +969,18 @@
         <tr><th>3 Severe NPDR</th><td>เลือดออกมากทั้ง 4 ส่วนของจอตา หรือหลอดเลือดดำโป่งเป็นปล้อง หรือหลอดเลือดฝอยผิดรูป (IRMA)</td></tr>
         <tr><th>4 PDR</th><td>มีหลอดเลือดงอกใหม่ หรือเลือดออกในน้ำวุ้นตา</td></tr>
       </table>
+      <p>นัดตรวจซ้ำและการส่งต่อตามแนวทางของ International Council of Ophthalmology (กรณีควบคุมเบาหวานได้ และไม่มีจุดรับภาพบวม)</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="ตารางนัดตรวจซ้ำตามแนวทาง ICO (เลื่อนดูได้)">
+      <table class="follow">
+        <tr><th scope="col">ระยะ</th><th scope="col">ตรวจซ้ำ (ทรัพยากรสูง)</th><th scope="col">ตรวจซ้ำ (ทรัพยากรจำกัดถึงปานกลาง)</th><th scope="col">ส่งต่อจักษุแพทย์</th></tr>
+        <tr><th scope="row">0 ปกติ</th><td>1–2 ปี</td><td>1–2 ปี</td><td>ไม่ต้อง</td></tr>
+        <tr><th scope="row">1 Mild NPDR</th><td>6–12 เดือน</td><td>1–2 ปี</td><td>ไม่ต้อง</td></tr>
+        <tr><th scope="row">2 Moderate NPDR</th><td>3–6 เดือน</td><td>6–12 เดือน</td><td>ต้องส่งต่อ</td></tr>
+        <tr><th scope="row">3 Severe NPDR</th><td>น้อยกว่า 3 เดือน</td><td>น้อยกว่า 3 เดือน</td><td>ต้องส่งต่อ</td></tr>
+        <tr><th scope="row">4 PDR</th><td>น้อยกว่า 1 เดือน</td><td>น้อยกว่า 1 เดือน</td><td>ต้องส่งต่อ</td></tr>
+      </table>
+      </div>
+      <p class="help-src">ที่มา: ICO Guidelines for Diabetic Eye Care (ปรับปรุง 2017) ตาราง 2a, 2b, 3a และ 3b · จุดรับภาพบวมจากเบาหวาน (DME) ประเมินแยกจากระยะ และถ้าบวมถึงกลางจุดรับภาพ แนวทางนี้ให้ส่งต่อภายใน 1 เดือน โมเดลนี้ไม่ได้ตรวจ DME · แพทย์เป็นผู้กำหนดนัดจริง</p>
 
       <h3>3. อ่านผลสรุป</h3>
       <ul>
@@ -1062,6 +1081,7 @@ const MODEL_STATS = {
   // ข้อจำกัดที่ไม่ขึ้นกับตัวเลข (ส่วนที่ขึ้นกับตัวเลขสร้างใน limitationsOf)
   notes: [
     'ลองกับภาพจริงจาก รพ.สต. 57 ภาพแล้ว แต่ยังไม่มีเฉลยจากแพทย์ จึงยังไม่รู้ความแม่นยำกับภาพจากกล้องอื่น ผลกับภาพจริงอาจต่ำกว่านี้',
+    'โมเดลไม่ได้ตรวจจุดรับภาพบวมจากเบาหวาน (DME) ซึ่งประเมินแยกจากระยะของโรค ข้อมูล APTOS ไม่มีเฉลยเรื่องนี้',
     'โมเดลรู้จักเฉพาะเบาหวานขึ้นตา โรคตาอื่น เช่น ต้อหิน จอตาเสื่อม หรือสายตาสั้นมาก อาจถูกทายผิดเป็นระยะใดระยะหนึ่ง',
     'ด่านตรวจคุณภาพและด่านตรวจภาพ fundus เป็นกฎที่ตั้งเอง ไม่ใช่ส่วนที่โมเดลเรียนรู้',
     'คำเตือน "ผลแปลก" (โอกาสแบ่งไปทั้งปกติและระยะ 3–4 โดยแทบไม่ให้ระยะ 1–2) ตั้งจากข้อสังเกตกับภาพ 57 ภาพ ยังไม่ได้ยืนยันกับแพทย์ และไม่เปลี่ยนผลสรุป',
@@ -1721,7 +1741,7 @@ function buildReport(h){
     ${overall}
     ${entries.map(reportEyeHtml).join('')}
     <div class="rp-foot">ผลจากต้นแบบเพื่อการศึกษา ไม่ใช่การวินิจฉัยทางการแพทย์ หากมีความกังวลเกี่ยวกับสุขภาพตาควรพบจักษุแพทย์ ·
-      โมเดล EfficientNet-B0 เทรนด้วยชุดข้อมูล APTOS 2019 · เกณฑ์ส่งต่อ: โอกาสรวมระยะ 2–4 ≥ ${(RISK.refer_threshold * 100).toFixed(0)}% ·
+      โมเดล EfficientNet-B0 เทรนด้วยชุดข้อมูล APTOS 2019${modelIdText()} · เกณฑ์ส่งต่อ: โอกาสรวมระยะ 2–4 ≥ ${(RISK.refer_threshold * 100).toFixed(0)}% ·
       ประมวลผลในเครื่องของผู้ใช้ ไม่มีการส่งภาพไปเซิร์ฟเวอร์</div>`;
 }
 
@@ -1925,6 +1945,7 @@ async function initModel(){
       ? '⚠ ไฟล์โมเดลไม่ตรงกับ model_config.json ผลอาจไม่ตรงกับตัวเลขในหน้านี้ ถ้าเพิ่งอัปโหลดไฟล์ใหม่ รอ 2–3 นาทีแล้วรีเฟรช'
       : 'โมเดลพร้อมใช้งาน' + (mi.integrity === 'reloaded' ? ' (อัปเดตเป็นเวอร์ชันล่าสุดแล้ว)' : '');
     modelStatus.classList.toggle('warn', mi.integrity === 'mismatch');
+    renderAbout();   // รหัสไฟล์โมเดลรู้หลังโหลดเสร็จ
     loadModelStats();
     loadTrack.classList.add('hidden');
     updateAnalyzeBtn();
@@ -2627,7 +2648,7 @@ function buildBatchReport(run){
     ${evalLine}
     <table class="rp-table"><tr><th>#</th><th>ไฟล์</th><th>ผลของโมเดล</th><th>สรุป</th><th>ระยะ 2–4</th>${hasTruth ? '<th>เฉลย</th>' : ''}</tr>${rows}</table>
     <div class="rp-foot">ผลจากต้นแบบเพื่อการศึกษา ไม่ใช่การวินิจฉัยทางการแพทย์ · ภาพที่ "ประเมินไม่ได้" ควรให้แพทย์ตรวจ ·
-      เกณฑ์ส่งต่อ: โอกาสรวมระยะ 2–4 ≥ ${(RISK.refer_threshold * 100).toFixed(0)}% · ประมวลผลในเครื่องของผู้ใช้ ไม่มีการส่งภาพไปเซิร์ฟเวอร์</div>`;
+      โมเดล EfficientNet-B0${modelIdText()} · เกณฑ์ส่งต่อ: โอกาสรวมระยะ 2–4 ≥ ${(RISK.refer_threshold * 100).toFixed(0)}% · ประมวลผลในเครื่องของผู้ใช้ ไม่มีการส่งภาพไปเซิร์ฟเวอร์</div>`;
 }
 
 $('batchPrintBtn').addEventListener('click', () => {
@@ -2724,6 +2745,12 @@ function samplesCreditsHtml(){
   }).join('') + '</ul><p class="cm-caption">ภาพตัวอย่างใช้สาธิตการทำงานเท่านั้น ไม่ได้ใช้เทรนหรือวัดผลโมเดล</p>';
 }
 
+// รหัสไฟล์โมเดล 12 ตัวแรกของ SHA-256 ใช้ระบุว่าผลมาจากโมเดลรุ่นไหน (ว่างถ้ายังโหลดไม่เสร็จหรือตรวจไม่ได้)
+function modelIdText(){
+  const sha = (typeof Engine !== 'undefined' && Engine.info().sha256) || '';
+  return sha ? ` (รหัสไฟล์ ${sha.slice(0, 12)})` : '';
+}
+
 // ---------- เกี่ยวกับโมเดล ----------
 // ข้อจำกัดที่ขึ้นกับตัวเลข สร้างจากชุดวัดผลและ confusion matrix ที่ใช้อยู่ ข้อความจึงตรงกับตัวเลขเสมอ
 function limitationsOf(s){
@@ -2791,7 +2818,7 @@ function renderAbout(){
     <h3>ข้อมูลและโมเดล</h3>
     <ul>
       <li>ข้อมูล: ${escHtml(s.data)}</li>
-      <li>โมเดล: ${s.arch}</li>
+      <li>โมเดล: ${s.arch}${modelIdText()}</li>
       <li>${s.auc != null ? `ROC AUC ${s.auc.toFixed(3)}, ` : ''}macro-F1 ${s.macroF1.toFixed(2)}</li>
       <li>ประมวลผลในเบราว์เซอร์ด้วย onnxruntime-web รูปไม่ถูกส่งออกจากเครื่อง</li>
     </ul>
