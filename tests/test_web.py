@@ -8,6 +8,7 @@
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -156,3 +157,24 @@ console.log(JSON.stringify({{
     assert not any(r["notSplit"]), r["notSplit"]
     assert r["unassessable"] is False
 
+
+def test_plot_results(tmp_path):
+    """สคริปต์วาดกราฟต้องอ่านไฟล์ผลการเทรนได้ และบันทึกภาพครบ"""
+    pytest.importorskip("matplotlib")
+    out = tmp_path / "stats_output_v2"
+    out.mkdir()
+    rows = ["epoch,train_loss,train_acc,val_loss,val_acc,val_qwk,lr,seconds"]
+    for e in range(1, 9):
+        rows.append(f"{e},{1.4 - e * 0.1:.4f},{0.5 + e * 0.05:.4f},{1.3 - e * 0.08:.4f},"
+                    f"{0.45 + e * 0.04:.4f},{0.4 + e * 0.06:.4f},3.00e-04,60")
+    (out / "training_history.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    cm = "350,8,3,0,0\n4,46,22,1,1\n0,18,164,12,6\n1,0,13,18,7\n0,7,11,7,34\n"
+    (out / "confusion_matrix_val.csv").write_text(cm, encoding="utf-8")
+    (out / "confusion_matrix_test.csv").write_text(cm, encoding="utf-8")
+    r = subprocess.run([sys.executable, str(ROOT / "training" / "plot_results.py"), "--out", str(out)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    figs = out / "figures"
+    for name in ("training_curves", "confusion_matrix_val", "recall_val", "confusion_matrix_test", "recall_test"):
+        img = Image.open(figs / f"{name}.png")
+        assert img.width > 600 and img.height > 300, name
