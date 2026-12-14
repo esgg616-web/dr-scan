@@ -10,8 +10,8 @@
   let imgSize = 320;
   let info = {};
 
-  async function fetchWithProgress(url, onProgress) {
-    const resp = await fetch(url);
+  async function fetchWithProgress(url, onProgress, init) {
+    const resp = await fetch(url, init);
     if (!resp.ok) throw new Error('โหลด ' + url.split('/').pop() + ' ไม่ได้ (HTTP ' + resp.status + ')');
     const total = Number(resp.headers.get('Content-Length')) || 0;
     if (!resp.body || !resp.body.getReader) return new Uint8Array(await resp.arrayBuffer());
@@ -31,6 +31,21 @@
     return out;
   }
 
+  async function sha256hex(bytes) {
+    const subtle = root.crypto && root.crypto.subtle;
+    if (!subtle) return '';   // เปิดแบบไม่ปลอดภัย (http ที่ไม่ใช่ localhost) ตรวจไม่ได้
+    const d = new Uint8Array(await subtle.digest('SHA-256', bytes));
+    return Array.from(d, b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  /** ลบ model.onnx ที่ service worker เก็บไว้ (กรณีเป็นไฟล์เก่า) ให้โหลดใหม่จากเว็บ */
+  async function dropCachedModel() {
+    if (!root.caches) return;
+    for (const key of await root.caches.keys()) {
+      if (key.startsWith('drscan-heavy-')) await (await root.caches.open(key)).delete('model.onnx', { ignoreSearch: true });
+    }
+  }
+
   async function init(baseUrl, onProgress) {
     const t0 = now();
     root.ort.env.wasm.numThreads = 1;
@@ -41,12 +56,26 @@
       if (cfg.img_size) imgSize = cfg.img_size;
       info = cfg;
     } catch (e) { /* ใช้ค่าเริ่มต้น 320 */ }
-    const buf = await fetchWithProgress(new URL('model.onnx', baseUrl).href, onProgress);
+    const modelUrl = new URL('model.onnx', baseUrl).href;
+    let buf = await fetchWithProgress(modelUrl, onProgress);
+    // ตรวจว่าไฟล์โมเดลตรงกับ model_config.json ถ้าไม่ตรง (เครื่องเก็บไฟล์เก่าไว้) ลบแล้วโหลดใหม่ 1 ครั้ง
+    const want = String(info.model_sha256 || '').toLowerCase();
+    let sha = '';
+    try { sha = await sha256hex(buf); } catch (e) { sha = ''; }
+    let integrity = !want || !sha ? 'unchecked' : sha === want ? 'ok' : 'mismatch';
+    if (integrity === 'mismatch') {
+      try { await dropCachedModel(); } catch (e) { /* ลบไม่ได้ก็โหลดใหม่ต่อไป */ }
+      buf = await fetchWithProgress(modelUrl, onProgress, { cache: 'reload' });
+      sha = await sha256hex(buf);
+      integrity = sha === want ? 'reloaded' : 'mismatch';
+    }
     session = await root.ort.InferenceSession.create(buf, { executionProviders: ['wasm'] });
     info = Object.assign({}, info, {
       img_size: imgSize,
       model_mb: Math.round(buf.length / 1048576 * 10) / 10,
       has_cam: session.outputNames.includes('cam'),
+      sha256: sha,
+      integrity,
       load_ms: Math.round(now() - t0),
     });
     return info;

@@ -7,6 +7,7 @@
 ได้ web_v2\\model.onnx, web_v2\\model_config.json (และคัดลอก risk_config.json ถ้ามี)
 """
 import argparse
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -72,13 +73,16 @@ def main():
     print(f"ค่าต่างสูงสุดระหว่าง PyTorch กับ ONNX: {max(diffs):.2e} (ควรต่ำกว่า 1e-3)")
 
     params = sum(p.numel() for p in model.parameters())
+    sha = hashlib.sha256(out.read_bytes()).hexdigest()
     web_cfg = {"img_size": size, "arch": "EfficientNet-B0", "params": int(params),
-               "trained_on": "APTOS 2019 (train/val/test 70/15/15)"}
+               "trained_on": "APTOS 2019 (train/val/test 70/15/15)",
+               "model_sha256": sha}  # เว็บใช้ตรวจว่าโหลด model.onnx ไฟล์เดียวกับที่ export (กันเครื่องที่เก็บไฟล์เก่าไว้)
     (dst / "model_config.json").write_text(json.dumps(web_cfg, ensure_ascii=False), encoding="utf-8")
     if (src / "risk_config.json").exists():
         shutil.copy2(src / "risk_config.json", dst / "risk_config.json")
         print("คัดลอก risk_config.json แล้ว")
     print(f"ขนาด model.onnx: {out.stat().st_size / 1e6:.1f} MB")
+    print(f"SHA-256 ของ model.onnx: {sha[:12]}… (บันทึกใน model_config.json แล้ว ต้องอัปโหลด 2 ไฟล์นี้คู่กัน)")
     print(f"ได้ไฟล์ในโฟลเดอร์ {dst.resolve()}")
 
 
