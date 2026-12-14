@@ -191,6 +191,20 @@ def test_accessibility_wcag(page, tmp_path):
     assert not page.errors
 
 
+def test_no_missing_file_requests(page, site):
+    """เปิดหน้าเว็บครั้งแรกต้องไม่มีไฟล์ที่โหลดไม่สำเร็จ (ข้อผิดพลาดสีแดงใน console)"""
+    ctx = page.context.browser.new_context()
+    pg = ctx.new_page()
+    bad = []
+    pg.on("response", lambda r: r.status >= 400 and bad.append(f"{r.status} {r.url}"))
+    pg.on("console", lambda m: m.type == "error" and bad.append(m.text))
+    pg.goto(site)
+    pg.wait_for_function("modelReady && statsLoaded", timeout=120000)
+    pg.wait_for_timeout(500)
+    ctx.close()
+    assert not bad, bad
+
+
 def test_model_stats_file_is_used(page, site):
     """ตัวเลขในหน้า "เกี่ยวกับโมเดล" มาจาก model_stats.json เฉพาะเมื่อรหัสโมเดลตรงกับ model.onnx ที่โหลด"""
     sha = json.loads((ROOT / "model_config.json").read_text(encoding="utf-8"))["model_sha256"]
@@ -198,14 +212,17 @@ def test_model_stats_file_is_used(page, site):
              "macroF1": 0.66, "cm": [[262, 5, 3, 0, 0], [3, 33, 18, 1, 0], [1, 15, 120, 9, 5], [0, 0, 11, 12, 6], [0, 5, 9, 6, 25]],
              "data": "APTOS 2019", "risk": {"threshold": 0.31, "sensitivity": {"hit": 214, "n": 224},
                                             "specificity": {"hit": 301, "n": 325}}}   # ตัวเลขสมมติ
+    cfg = json.loads((ROOT / "model_config.json").read_text(encoding="utf-8"))
+    cfg_body = json.dumps(dict(cfg, stats_file="model_stats.json"), ensure_ascii=False)
     for sha_used, source in ((sha, "file"), ("f" * 64, "embedded")):
         ctx = page.context.browser.new_context()
         pg = ctx.new_page()
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
         body = json.dumps(dict(stats, model_sha256=sha_used), ensure_ascii=False)
-        serve = (lambda b: lambda route: route.fulfill(status=200, content_type="application/json", body=b))(body)
-        pg.route("**/model_stats.json", serve)
+        serve = lambda b: lambda route: route.fulfill(status=200, content_type="application/json", body=b)
+        ctx.route("**/model_config.json", serve(cfg_body))   # config ที่ export เขียนเมื่อมีไฟล์ตัวเลข (worker ก็ผ่าน route นี้)
+        ctx.route("**/model_stats.json", serve(body))
         pg.goto(site)
         pg.wait_for_function("modelReady && statsLoaded", timeout=120000)
         pg.evaluate("document.getElementById('aboutBox').open = true")

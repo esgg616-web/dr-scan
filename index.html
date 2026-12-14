@@ -1470,11 +1470,15 @@ function renderScale(topIdx){
 // ---------- สรุปความเสี่ยง 3 ระดับ ----------
 let RISK = { refer_threshold: 0.5, normal_threshold: 0.5, source: 'default' };
 let statsFile = null, statsLoaded = false;
+// เรียกหลังโหลดโมเดลเสร็จ โหลดไฟล์ตัวเลขเฉพาะเมื่อ model_config.json บอกว่ามี (ไม่มีก็ใช้ตัวเลขในหน้านี้)
 async function loadModelStats(){
-  try {
-    const r = await fetch('model_stats.json', { cache: 'no-cache' });
-    if (r.ok) statsFile = await r.json();
-  } catch (e) { statsFile = null; }   // ไม่มีไฟล์ก็ใช้ตัวเลขในหน้านี้
+  const name = Engine.info().stats_file;
+  if (typeof name === 'string' && /^[\w.-]+\.json$/.test(name)) {
+    try {
+      const r = await fetch(name, { cache: 'no-cache' });
+      if (r.ok) statsFile = await r.json();
+    } catch (e) { statsFile = null; }
+  }
   statsLoaded = true;
   applyModelStats();
 }
@@ -1487,7 +1491,7 @@ function validStats(s){
     && s.cm.every(r => Array.isArray(r) && r.length === 5 && r.every(v => Number.isInteger(v) && v >= 0))
     && (s.risk == null || (n01(s.risk.threshold) && hitN(s.risk.sensitivity) && hitN(s.risk.specificity)));
 }
-// ใช้ตัวเลขจาก model_stats.json เมื่อโหลดโมเดลเสร็จ และรหัสโมเดลตรงกัน (กันตัวเลขของโมเดลอื่น)
+// ใช้ตัวเลขจาก model_stats.json เมื่อรหัสโมเดลในไฟล์ตรงกับโมเดลที่โหลด (กันตัวเลขของโมเดลอื่น)
 function applyModelStats(){
   if (!statsFile || !modelReady) return;
   const f = statsFile, info = Engine.info();
@@ -1921,7 +1925,7 @@ async function initModel(){
       ? '⚠ ไฟล์โมเดลไม่ตรงกับ model_config.json ผลอาจไม่ตรงกับตัวเลขในหน้านี้ ถ้าเพิ่งอัปโหลดไฟล์ใหม่ รอ 2–3 นาทีแล้วรีเฟรช'
       : 'โมเดลพร้อมใช้งาน' + (mi.integrity === 'reloaded' ? ' (อัปเดตเป็นเวอร์ชันล่าสุดแล้ว)' : '');
     modelStatus.classList.toggle('warn', mi.integrity === 'mismatch');
-    applyModelStats();
+    loadModelStats();
     loadTrack.classList.add('hidden');
     updateAnalyzeBtn();
     enableOffline();
@@ -2823,7 +2827,6 @@ renderExamples();
 renderHistory();
 renderAbout();
 loadRisk();
-loadModelStats();
 loadSamples();
 initModel();
 </script>
