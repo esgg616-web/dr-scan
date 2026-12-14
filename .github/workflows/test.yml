@@ -13,5 +13,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: pip install pillow numpy onnx onnxruntime pytest
+      - run: pip install pillow numpy onnx onnxruntime pytest playwright
+      - run: python -m playwright install --with-deps chromium
       - run: pytest -q tests
