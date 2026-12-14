@@ -83,16 +83,21 @@ def main():
     web_cfg = {"img_size": size, "arch": "EfficientNet-B0", "params": int(params),
                "trained_on": "APTOS 2019 (train/val/test 70/15/15)",
                "model_sha256": sha}  # เว็บใช้ตรวจว่าโหลด model.onnx ไฟล์เดียวกับที่ export (กันเครื่องที่เก็บไฟล์เก่าไว้)
-    (dst / "model_config.json").write_text(json.dumps(web_cfg, ensure_ascii=False), encoding="utf-8")
     if (src / "risk_config.json").exists():
         shutil.copy2(src / "risk_config.json", dst / "risk_config.json")
         print("คัดลอก risk_config.json แล้ว")
     stats = web_stats(src, Path(a.data), sha) if web_stats else None
     if web_stats is None:
         print("ไม่พบ training\\web_stats.py จึงยังไม่เขียน model_stats.json (ดาวน์โหลดไฟล์นี้จาก GitHub แล้วรันใหม่)")
+    stats_path = dst / "model_stats.json"
     if stats:
-        (dst / "model_stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=1), encoding="utf-8")
+        stats_path.write_text(json.dumps(stats, ensure_ascii=False, indent=1), encoding="utf-8")
+        web_cfg["stats_file"] = stats_path.name   # หน้าเว็บโหลดไฟล์ตัวเลขเฉพาะเมื่อ config บอกว่ามี
         print(f"เขียน model_stats.json จากผล{stats['evalSet']} แล้ว")
+    elif stats_path.exists():
+        stats_path.unlink()   # ไฟล์จาก export ครั้งก่อนเป็นของโมเดลอื่น
+        print("ลบ model_stats.json เก่าในโฟลเดอร์ปลายทางแล้ว (เป็นของโมเดลก่อนหน้า)")
+    (dst / "model_config.json").write_text(json.dumps(web_cfg, ensure_ascii=False), encoding="utf-8")
     print(f"ขนาด model.onnx: {out.stat().st_size / 1e6:.1f} MB")
     print(f"SHA-256 ของ model.onnx: {sha[:12]}… (บันทึกใน model_config.json แล้ว ต้องอัปโหลด 2 ไฟล์นี้คู่กัน)")
     print(f"ได้ไฟล์ในโฟลเดอร์ {dst.resolve()}")

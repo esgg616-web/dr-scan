@@ -221,13 +221,16 @@ def test_web_stats(tmp_path):
 
 
 def test_model_stats_file():
-    """ถ้ามี model_stats.json ต้องถูกรูปแบบ และเป็นของ model.onnx ที่อยู่บนเว็บ"""
+    """model_config.json ที่อ้างถึง model_stats.json ต้องมีไฟล์นั้น ถูกรูปแบบ และเป็นของ model.onnx ที่อยู่บนเว็บ"""
+    cfg = json.loads((ROOT / "model_config.json").read_text(encoding="utf-8"))
     p = ROOT / "model_stats.json"
-    if not p.exists():
+    name = cfg.get("stats_file")
+    if not name:
+        assert not p.exists(), "มี model_stats.json แต่ model_config.json ไม่ได้อ้างถึง อัปโหลด 2 ไฟล์จาก web_v2 ชุดเดียวกัน"
         pytest.skip("ยังไม่มี model_stats.json หน้าเว็บใช้ตัวเลขที่เขียนไว้ในหน้า")
+    assert name == "model_stats.json" and p.exists(), "model_config.json อ้างถึง model_stats.json แต่ยังไม่ได้อัปโหลดไฟล์นั้น"
     sys.path.insert(0, str(ROOT / "training"))
     from web_stats import valid_stats
     s = json.loads(p.read_text(encoding="utf-8"))
     assert valid_stats(s), "model_stats.json รูปแบบไม่ถูกต้อง"
-    cfg = json.loads((ROOT / "model_config.json").read_text(encoding="utf-8"))
     assert s["model_sha256"] == cfg["model_sha256"], "model_stats.json เป็นของโมเดลอื่น อัปโหลดจาก web_v2 ชุดเดียวกัน"
