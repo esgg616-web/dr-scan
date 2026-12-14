@@ -19,7 +19,7 @@
 | 2. เทรน | `python training\train_v2.py` | `stats_output_v2\` โมเดลที่ QWK บนชุด val ดีที่สุด และ `val_probs.csv` |
 | 3. เลือกเกณฑ์ส่งต่อ | `python training\choose_threshold.py` | `stats_output_v2\risk_config.json` และกราฟ `threshold_curve.png` |
 | 4. วัดผลครั้งสุดท้าย | `python training\eval_test.py` | ผลบนชุด test (รันครั้งเดียว) |
-| 5. แปลงเป็นไฟล์เว็บ | `python training\export_onnx_v2.py` | `web_v2\model.onnx` (มี heatmap), `model_config.json`, `risk_config.json` |
+| 5. แปลงเป็นไฟล์เว็บ | `python training\export_onnx_v2.py` | `web_v2\model.onnx` (มี heatmap), `model_config.json`, `risk_config.json`, `model_stats.json` (ตัวเลขผลชุด test สำหรับหน้าเว็บ) |
 
 ขั้นเสริม (แนะนำก่อนแข่ง): ตรวจว่าเว็บให้ผลตรงกับ Python บนเว็บเปิดแท็บ "หลายภาพ" ลากโฟลเดอร์ `data3\val` มาวาง วิเคราะห์ แล้วกด "ดาวน์โหลด CSV" จากนั้นรัน `python training\compare_web.py stats_output_v2\val_probs.csv <ไฟล์ CSV ที่ดาวน์โหลด>` สคริปต์จะบอกว่ากี่ภาพที่ได้ระยะตรงกันและความน่าจะเป็นต่างกันเท่าไร (เว็บต้องใช้โมเดลเดียวกับไฟล์ของ Python)
 
@@ -31,7 +31,7 @@
 
 ## ขึ้นเว็บ
 
-อัปโหลด 3 ไฟล์จาก `web_v2` (`model.onnx`, `model_config.json`, `risk_config.json`) ขึ้น GitHub ทับของเดิม **พร้อมกันในครั้งเดียว** (`model_config.json` มีรหัส SHA-256 ของ `model.onnx` หน้าเว็บใช้ตรวจว่าโหลดโมเดลถูกไฟล์ และการทดสอบบน GitHub จะขึ้นสีแดงถ้าอัปโหลดไม่ครบคู่) เครื่องที่เคยเปิดเว็บจะเห็นว่ารหัสไม่ตรงแล้วโหลดโมเดลใหม่เอง จะเพิ่มเลข `MODEL_VERSION` ใน `sw.js` (เช่น `v2` เป็น `v3`) ด้วยก็ได้ เพื่อล้างไฟล์เก่าในเครื่อง จากนั้นแก้ตัวเลขใน `MODEL_STATS` ของ `index.html` ให้ตรงกับผลบนชุด test
+อัปโหลด 4 ไฟล์จาก `web_v2` (`model.onnx`, `model_config.json`, `risk_config.json`, `model_stats.json`) ขึ้น GitHub ทับของเดิม **พร้อมกันในครั้งเดียว** (`model_config.json` มีรหัส SHA-256 ของ `model.onnx` หน้าเว็บใช้ตรวจว่าโหลดโมเดลถูกไฟล์ และการทดสอบบน GitHub จะขึ้นสีแดงถ้าอัปโหลดไม่ครบคู่) เครื่องที่เคยเปิดเว็บจะเห็นว่ารหัสไม่ตรงแล้วโหลดโมเดลใหม่เอง จะเพิ่มเลข `MODEL_VERSION` ใน `sw.js` (เช่น `v2` เป็น `v3`) ด้วยก็ได้ เพื่อล้างไฟล์เก่าในเครื่อง ตัวเลขในหน้า "เกี่ยวกับโมเดล" และกล่อง "ผลแบบนี้เคยถูกแค่ไหน" จะเปลี่ยนเป็นผลชุด test จาก `model_stats.json` เอง (ใช้เฉพาะเมื่อรหัสโมเดลตรงกัน) ไม่ต้องแก้ `index.html`
 
 ## สคริปต์อื่น
 

@@ -1041,11 +1041,16 @@ const CLASSES = [
 ];
 
 // ===== สถิติของโมเดล (ชุด val 733 รูป) — เทรนใหม่แล้วแก้ตรงนี้ที่เดียว =====
+// ตัวเลขของโมเดลปัจจุบัน ถ้ามีไฟล์ model_stats.json (สร้างโดย training/export_onnx_v2.py หลัง eval_test.py)
+// ที่รหัสโมเดลตรงกับ model.onnx ที่โหลด จะใช้ตัวเลขจากไฟล์นั้นแทน (ดู applyModelStats)
 const MODEL_STATS = {
+  source: 'embedded',
   arch: 'EfficientNet-B0 (pretrained ImageNet) ภาพขนาด 320×320',
   data: 'APTOS 2019 Blindness Detection (Kaggle) 3,662 รูป แบ่ง train 2,929 / val 733 แบบ stratified',
+  split: 'val', n: 733,
   evalSet: 'ชุด val 733 รูป',
   accuracy: 0.835, qwk: 0.892, auc: 0.936, macroF1: 0.70,
+  risk: null,   // ผลของเกณฑ์สรุปความเสี่ยงบนชุดวัดผล {threshold, sensitivity:{hit,n}, specificity:{hit,n}}
   // แถว = เกรดจริง, คอลัมน์ = เกรดที่โมเดลทาย
   cm: [
     [350,  8,   3,  0,  0],
@@ -1054,11 +1059,9 @@ const MODEL_STATS = {
     [  1,  0,  13, 18,  7],
     [  0,  7,  11,  7, 34],
   ],
-  limitations: [
-    'ใช้ชุด val ทั้งเลือกการตั้งค่าและวัดผล และยังไม่มีชุด test แยก ตัวเลขจึงอาจสูงกว่าความจริง',
-    'APTOS ไม่มีรหัสผู้ป่วย ภาพตาซ้ายและขวาของคนเดียวกันอาจอยู่ทั้งในชุด train และ val',
+  // ข้อจำกัดที่ไม่ขึ้นกับตัวเลข (ส่วนที่ขึ้นกับตัวเลขสร้างใน limitationsOf)
+  notes: [
     'ลองกับภาพจริงจาก รพ.สต. 57 ภาพแล้ว แต่ยังไม่มีเฉลยจากแพทย์ จึงยังไม่รู้ความแม่นยำกับภาพจากกล้องอื่น ผลกับภาพจริงอาจต่ำกว่านี้',
-    'ระยะ 3 (Severe) และระยะ 4 (PDR) ยังทายผิดบ่อย และมีภาพ PDR บางภาพถูกทายเป็นระยะ 1',
     'โมเดลรู้จักเฉพาะเบาหวานขึ้นตา โรคตาอื่น เช่น ต้อหิน จอตาเสื่อม หรือสายตาสั้นมาก อาจถูกทายผิดเป็นระยะใดระยะหนึ่ง',
     'ด่านตรวจคุณภาพและด่านตรวจภาพ fundus เป็นกฎที่ตั้งเอง ไม่ใช่ส่วนที่โมเดลเรียนรู้',
     'คำเตือน "ผลแปลก" (โอกาสแบ่งไปทั้งปกติและระยะ 3–4 โดยแทบไม่ให้ระยะ 1–2) ตั้งจากข้อสังเกตกับภาพ 57 ภาพ ยังไม่ได้ยืนยันกับแพทย์ และไม่เปลี่ยนผลสรุป',
@@ -1466,6 +1469,39 @@ function renderScale(topIdx){
 
 // ---------- สรุปความเสี่ยง 3 ระดับ ----------
 let RISK = { refer_threshold: 0.5, normal_threshold: 0.5, source: 'default' };
+let statsFile = null, statsLoaded = false;
+async function loadModelStats(){
+  try {
+    const r = await fetch('model_stats.json', { cache: 'no-cache' });
+    if (r.ok) statsFile = await r.json();
+  } catch (e) { statsFile = null; }   // ไม่มีไฟล์ก็ใช้ตัวเลขในหน้านี้
+  statsLoaded = true;
+  applyModelStats();
+}
+function validStats(s){
+  const n01 = v => typeof v === 'number' && v >= 0 && v <= 1;
+  const hitN = o => o && Number.isInteger(o.hit) && Number.isInteger(o.n) && o.hit >= 0 && o.hit <= o.n;
+  return !!s && typeof s === 'object' && typeof s.model_sha256 === 'string' && typeof s.split === 'string'
+    && typeof s.evalSet === 'string' && Number.isInteger(s.n) && n01(s.accuracy) && n01(s.qwk) && n01(s.macroF1)
+    && (s.auc == null || n01(s.auc)) && Array.isArray(s.cm) && s.cm.length === 5
+    && s.cm.every(r => Array.isArray(r) && r.length === 5 && r.every(v => Number.isInteger(v) && v >= 0))
+    && (s.risk == null || (n01(s.risk.threshold) && hitN(s.risk.sensitivity) && hitN(s.risk.specificity)));
+}
+// ใช้ตัวเลขจาก model_stats.json เมื่อโหลดโมเดลเสร็จ และรหัสโมเดลตรงกัน (กันตัวเลขของโมเดลอื่น)
+function applyModelStats(){
+  if (!statsFile || !modelReady) return;
+  const f = statsFile, info = Engine.info();
+  statsFile = null;
+  const sha = String(info.sha256 || info.model_sha256 || '').toLowerCase();
+  if (!validStats(f)) { console.warn('model_stats.json รูปแบบไม่ถูกต้อง ใช้ตัวเลขเดิมในหน้า'); return; }
+  if (!sha || f.model_sha256.toLowerCase() !== sha) { console.warn('model_stats.json เป็นของโมเดลอื่น ใช้ตัวเลขเดิมในหน้า'); return; }
+  for (const k of ['split', 'n', 'evalSet', 'accuracy', 'qwk', 'auc', 'macroF1', 'cm', 'data', 'risk']) {
+    if (f[k] !== undefined) MODEL_STATS[k] = f[k];
+  }
+  MODEL_STATS.source = 'file';
+  renderAbout();
+}
+
 async function loadRisk(){
   try {
     const r = await fetch('risk_config.json', { cache: 'no-cache' });
@@ -1582,7 +1618,7 @@ function renderTrust(h){
     ? `<span style="width:${v / n * 100}%;background:${CLASSES[i].color}" title="จริงเป็น ${CLASSES[i].short} ${v} รูป"></span>` : '').join('');
   const parts = col.map((v, i) => v ? `${CLASSES[i].short} ${pct(v)}` : null).filter(Boolean).join(' · ');
   const refer = col.slice(2).reduce((s, v) => s + v, 0);
-  let t = `ใน${MODEL_STATS.evalSet} โมเดลตอบว่า <b>${CLASSES[j].short}</b> ${n} รูป ถูก ${col[j]} รูป (${pct(col[j])}) ระยะจริงของรูปกลุ่มนี้: ${parts}`;
+  let t = `ใน${escHtml(MODEL_STATS.evalSet)} โมเดลตอบว่า <b>${CLASSES[j].short}</b> ${n} รูป ถูก ${col[j]} รูป (${pct(col[j])}) ระยะจริงของรูปกลุ่มนี้: ${parts}`;
   if (j < 2 && refer) t += `<br><span class="${refer / n >= 0.05 ? 'warn' : ''}">${refer} รูปในกลุ่มนี้ (${pct(refer)}) จริงๆ อยู่ระยะ 2–4 ที่ควรส่งต่อ</span>`;
   $('trustText').innerHTML = t;
 }
@@ -1885,6 +1921,7 @@ async function initModel(){
       ? '⚠ ไฟล์โมเดลไม่ตรงกับ model_config.json ผลอาจไม่ตรงกับตัวเลขในหน้านี้ ถ้าเพิ่งอัปโหลดไฟล์ใหม่ รอ 2–3 นาทีแล้วรีเฟรช'
       : 'โมเดลพร้อมใช้งาน' + (mi.integrity === 'reloaded' ? ' (อัปเดตเป็นเวอร์ชันล่าสุดแล้ว)' : '');
     modelStatus.classList.toggle('warn', mi.integrity === 'mismatch');
+    applyModelStats();
     loadTrack.classList.add('hidden');
     updateAnalyzeBtn();
     enableOffline();
@@ -2684,6 +2721,20 @@ function samplesCreditsHtml(){
 }
 
 // ---------- เกี่ยวกับโมเดล ----------
+// ข้อจำกัดที่ขึ้นกับตัวเลข สร้างจากชุดวัดผลและ confusion matrix ที่ใช้อยู่ ข้อความจึงตรงกับตัวเลขเสมอ
+function limitationsOf(s){
+  const rowSum = s.cm.map(r => r.reduce((a, b) => a + b, 0));
+  const recall = s.cm.map((r, i) => rowSum[i] ? r[i] / rowSum[i] : 0);
+  const L = [s.split === 'test'
+    ? `ตัวเลขมาจาก${escHtml(s.evalSet)}ที่แยกไว้ตั้งแต่แรกและวัดผลครั้งเดียวหลังเลือกโมเดลและเกณฑ์จากชุด val แล้ว แต่ยังเป็นภาพจาก APTOS แหล่งเดียวกับที่ใช้เทรน`
+    : `ใช้${escHtml(s.evalSet)}ทั้งเลือกการตั้งค่าและวัดผล และยังไม่มีชุด test แยก ตัวเลขจึงอาจสูงกว่าความจริง`,
+    'APTOS ไม่มีรหัสผู้ป่วย ภาพตาซ้ายและขวาของคนเดียวกันอาจอยู่ทั้งในชุดที่ใช้เทรนและชุดที่ใช้วัดผล'];
+  const weak = recall.map((r, i) => [r, i]).filter(([r, i]) => rowSum[i] && r < 0.6)
+    .map(([r, i]) => `${CLASSES[i].short} (${Math.round(r * 100)}%)`);
+  if (weak.length) L.push(`ระยะที่ยังทายถูกไม่ถึง 60%: ${weak.join(', ')}`);
+  return L.concat(MODEL_STATS.notes);
+}
+
 function renderAbout(){
   const s = MODEL_STATS, cm = s.cm;
   const rowSum = cm.map(r => r.reduce((a, b) => a + b, 0));
@@ -2698,7 +2749,8 @@ function renderAbout(){
     else        { non += v; if (j <= 1) nonHit += v; }
   }));
   const normalHit = cm[0][0] / rowSum[0];
-  const pdrAsMild = cm[4][1];
+  const severeLow = cm[3][0] + cm[3][1] + cm[4][0] + cm[4][1];   // ระยะ 3–4 ที่ถูกทายเป็นปกติหรือระยะ 1
+  const rk = s.risk;
 
   let cmHtml = '<table class="cm"><tr><th>จริง \\ ทาย</th>' +
     CLASSES.map(c => `<th>${c.short.replace('ระยะ ', '')}</th>`).join('') + '</tr>';
@@ -2709,7 +2761,7 @@ function renderAbout(){
   cmHtml += '</table>';
 
   document.getElementById('aboutBody').innerHTML = `
-    <h3>ผลการทดสอบ (${s.evalSet})</h3>
+    <h3>ผลการทดสอบ (${escHtml(s.evalSet)})</h3>
     <div class="stat-grid">
       <div class="stat"><div class="v">${pct(s.accuracy)}</div><div class="k">ทายระยะถูกตรงเป๊ะ (Accuracy)</div></div>
       <div class="stat"><div class="v">${s.qwk.toFixed(3)}</div><div class="k">Quadratic Weighted Kappa</div></div>
@@ -2729,18 +2781,19 @@ function renderAbout(){
     <ul style="margin-top:10px">
       <li>ทายว่าปกติได้ถูกเมื่อตาปกติจริง ${pct(normalHit)}</li>
       <li>ทายว่าไม่ต้องส่งต่อได้ถูกเมื่อไม่ต้องส่งต่อจริง ${pct(nonHit / non)}</li>
-      <li class="warn">ภาพระยะ 4 (PDR) ${pdrAsMild} จาก ${rowSum[4]} รูปถูกทายเป็นระยะ 1 ซึ่งเป็นความผิดพลาดที่อันตรายที่สุด</li>
+      <li class="warn">ถ้าดูเฉพาะระยะที่โอกาสสูงสุด ภาพระยะ 3–4 ${severeLow} จาก ${rowSum[3] + rowSum[4]} รูปถูกทายเป็นปกติหรือระยะ 1 ซึ่งเป็นความผิดพลาดที่อันตรายที่สุด</li>
+      ${rk ? `<li>ผลสรุปที่แอปแสดงจริง (โอกาสรวมระยะ 2–4 ≥ ${Math.round(rk.threshold * 100)}% → ควรพบจักษุแพทย์): ภาพที่ควรส่งต่อได้ผล "ควรพบจักษุแพทย์" ${rk.sensitivity.hit} จาก ${rk.sensitivity.n} รูป (${pct(rk.sensitivity.hit / rk.sensitivity.n)}) ภาพที่ไม่ต้องส่งต่อไม่ถูกส่งต่อ ${rk.specificity.hit} จาก ${rk.specificity.n} รูป (${pct(rk.specificity.hit / rk.specificity.n)})</li>` : ''}
     </ul>
     <h3>ข้อมูลและโมเดล</h3>
     <ul>
-      <li>ข้อมูล: ${s.data}</li>
+      <li>ข้อมูล: ${escHtml(s.data)}</li>
       <li>โมเดล: ${s.arch}</li>
-      <li>ROC AUC ${s.auc.toFixed(3)}, macro-F1 ${s.macroF1.toFixed(2)}</li>
+      <li>${s.auc != null ? `ROC AUC ${s.auc.toFixed(3)}, ` : ''}macro-F1 ${s.macroF1.toFixed(2)}</li>
       <li>ประมวลผลในเบราว์เซอร์ด้วย onnxruntime-web รูปไม่ถูกส่งออกจากเครื่อง</li>
     </ul>
     ${samplesCreditsHtml()}
     <h3>ข้อจำกัด</h3>
-    <ul>${s.limitations.map(t => `<li>${t}</li>`).join('')}</ul>
+    <ul>${limitationsOf(s).map(t => `<li>${t}</li>`).join('')}</ul>
     <h3>เกณฑ์ด่านตรวจภาพ</h3>
     <ul>
       <li>ความคมชัด ≥ ${DRCore.CFG.MIN_SHARPNESS}, คอนทราสต์ ≥ ${DRCore.CFG.MIN_CONTRAST}, ความสว่าง ≥ ${DRCore.CFG.MIN_BRIGHTNESS}, ความมั่นใจ ≥ ${DRCore.CFG.MIN_CONFIDENCE * 100}%</li>
@@ -2770,6 +2823,7 @@ renderExamples();
 renderHistory();
 renderAbout();
 loadRisk();
+loadModelStats();
 loadSamples();
 initModel();
 </script>
