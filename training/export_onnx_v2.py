@@ -20,7 +20,10 @@ import torch
 
 from dr_common import build_model
 from add_cam_output import add_cam, verify as verify_cam
-from web_stats import web_stats
+try:
+    from web_stats import web_stats
+except ImportError:   # ยังไม่ได้ดาวน์โหลด web_stats.py มาไว้ในโฟลเดอร์ training
+    web_stats = None
 
 
 def main():
@@ -84,7 +87,9 @@ def main():
     if (src / "risk_config.json").exists():
         shutil.copy2(src / "risk_config.json", dst / "risk_config.json")
         print("คัดลอก risk_config.json แล้ว")
-    stats = web_stats(src, Path(a.data), sha)
+    stats = web_stats(src, Path(a.data), sha) if web_stats else None
+    if web_stats is None:
+        print("ไม่พบ training\\web_stats.py จึงยังไม่เขียน model_stats.json (ดาวน์โหลดไฟล์นี้จาก GitHub แล้วรันใหม่)")
     if stats:
         (dst / "model_stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"เขียน model_stats.json จากผล{stats['evalSet']} แล้ว")
